@@ -46,7 +46,7 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .setup .err:empty{display:none}
 
 /* Estructura */
-.tj{max-width:1200px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px}
+.tj{width:100%;max-width:1240px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px}
 @media(min-width:900px){.tj{padding:28px 28px 64px}}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
@@ -62,16 +62,42 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tj-lead b{color:var(--color-fg);font-weight:600;font-variant-numeric:tabular-nums}
 .tj-lead b.tj-pos{color:var(--color-ok)} .tj-lead b.tj-neg{color:var(--color-bad)}
 
-/* Pestañas y filtros */
+/* Barra lateral y pestañas */
+.shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.shell.oculta{grid-template-columns:minmax(0,1fr)}
+.shell.oculta .side{display:none}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--color-panel);border-right:1px solid var(--color-border-line);display:flex;flex-direction:column;gap:20px;padding:18px 12px 16px}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px}
+.side .logo{width:34px;height:34px;border-radius:10px}
+.side .logo svg{width:19px;height:19px}
+.side-name{display:block;font-size:14.5px;font-weight:650;line-height:1.25}
+.side-sub{display:block;font-size:12px;color:var(--color-fg-muted)}
+.ibtn{width:34px;height:34px;flex:none;display:grid;place-items:center;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg-muted);border-radius:var(--r);cursor:pointer;padding:0}
+.ibtn:hover{color:var(--color-fg);background:var(--color-tile)}
+.ibtn svg{width:18px;height:18px}
+.tabs{display:flex;flex-direction:column;gap:4px}
+.tabs button{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:var(--r);color:var(--color-fg-muted);cursor:pointer}
+.tabs button svg{margin-top:2px}
+.tabs button:hover{background:var(--color-tile);color:var(--color-fg)}
+.tabs button[aria-selected=true]{background:var(--color-accent-bg);color:var(--color-fg)}
+.tabs button[aria-selected=true] svg{stroke:var(--color-accent)}
+.tab-t{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.tab-s{display:block;font-size:12px;font-weight:400;color:var(--color-fg-muted);line-height:1.35;margin-top:1px}
+.side-foot{margin-top:auto;padding:0 12px;font-size:12px}
+.side-foot a{color:var(--color-fg-muted)}
+.top-l{display:flex;align-items:center;gap:12px;min-width:0}
+.scrim{display:none}
+@media(max-width:899px){
+  .shell,.shell.oculta{grid-template-columns:minmax(0,1fr)}
+  .shell.oculta .side{display:flex}
+  .side{position:fixed;left:0;top:0;bottom:0;width:276px;max-width:86vw;height:auto;z-index:30;transform:translateX(-104%);transition:transform .2s ease}
+  .shell.movil .side{transform:none;box-shadow:var(--cds-shadow-popover)}
+  .shell.movil .scrim{display:block;position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.4)}
+}
+/* Filtros */
 .nav{position:sticky;top:0;z-index:5;background:var(--color-bg);margin:0 -16px;padding:0 16px;border-bottom:1px solid var(--color-border-line)}
 @media(min-width:900px){.nav{margin:0 -28px;padding:0 28px}}
 @media(max-width:700px){.nav{position:static}}
-.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;border:0;background:none;padding:12px 14px 10px;border-bottom:2px solid transparent;color:var(--color-fg-muted);font-weight:500;cursor:pointer}
-.tabs button:hover{color:var(--color-fg)}
-.tabs button[aria-selected=true]{color:var(--color-fg);border-bottom-color:var(--color-accent);font-weight:600}
-.tabs button[aria-selected=true] svg{stroke:var(--color-accent)}
 .tj-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0 12px}
 .tj-flab{font-size:13px;color:var(--color-fg-muted);margin-left:4px}
 .dash-select{font-size:13px;padding:6px 30px 6px 10px;border:1px solid var(--color-border-line);border-radius:var(--r);background-color:var(--color-panel);color:var(--color-fg);min-height:34px;max-width:100%;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--color-fg-muted) 50%),linear-gradient(135deg,var(--color-fg-muted) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
@@ -273,23 +299,36 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 </form>
 
 <div id="app" class="hide">
-<div class="tj">
+<div class="shell" id="shell">
+  <aside class="side" id="barra" aria-label="Secciones del diario">
+    <div class="side-top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+        <div><b class="side-name">Diario de Trading</b><span class="side-sub">MNQ · fondeo</span></div>
+      </div>
+      <button type="button" class="ibtn" data-ocultar-barra aria-label="Ocultar barra lateral" title="Ocultar barra lateral"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></button>
+    </div>
+    <div class="tabs" role="tablist" aria-orientation="vertical" aria-label="Secciones del diario">
+      <button type="button" role="tab" id="tab-control" aria-controls="p-control" data-tab="control"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span><span class="tab-t">Centro de control</span><span class="tab-s">Dinero, curva y calendario</span></span></button>
+      <button type="button" role="tab" id="tab-fases" aria-controls="p-fases" data-tab="fases"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><span><span class="tab-t">Evaluación vs fondeada</span><span class="tab-s">Las dos fases lado a lado</span></span></button>
+      <button type="button" role="tab" id="tab-disciplina" aria-controls="p-disciplina" data-tab="disciplina"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><span class="tab-t">Disciplina y horario</span><span class="tab-s">Reglas, ventana y franjas</span></span></button>
+      <button type="button" role="tab" id="tab-negocio" aria-controls="p-negocio" data-tab="negocio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg><span><span class="tab-t">Negocio de cuentas</span><span class="tab-s">Inversión, embudo y retiros</span></span></button>
+    </div>
+    <div class="side-foot"><a href="anterior.html">Ver la versión anterior</a></div>
+  </aside>
+  <div class="scrim" data-ocultar-barra></div>
+
+<main class="tj">
   <header class="top">
-    <div class="brand">
-      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
-      <div><h1 class="tj-title">Diario de Trading</h1><p class="tj-kicker">MNQ · cuentas de fondeo · hora de Nueva York · último dato <b data-draw="ultimo">—</b></p></div>
+    <div class="top-l">
+      <button type="button" class="ibtn" id="btn-barra" aria-controls="barra" aria-expanded="true" aria-label="Ocultar barra lateral" title="Ocultar barra lateral"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      <div><p class="tj-kicker">Diario de Trading · último dato <b data-draw="ultimo">—</b></p><h1 class="tj-title" id="titulo-pestana">Centro de control</h1></div>
     </div>
     <div class="bar"><span id="estado">Cargando tus datos…</span><button type="button" id="recargar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Actualizar</button><button type="button" class="lnk" id="desconectar">Cambiar conexión</button></div>
   </header>
   <p class="tj-lead" id="resumen">Llevas <b data-draw="lead-inv">—</b> invertidos y <b data-draw="lead-ret">—</b> retirados: neto <b data-draw="lead-net">—</b>. En trading, las evaluaciones van <b data-draw="lead-ev">—</b> y las fondeadas <b data-draw="lead-fd">—</b>.</p>
 
   <div class="nav">
-    <div class="tabs" role="tablist" aria-label="Secciones del diario">
-      <button type="button" role="tab" id="tab-control" aria-controls="p-control" data-tab="control"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Centro de control</button>
-      <button type="button" role="tab" id="tab-fases" aria-controls="p-fases" data-tab="fases"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>Evaluación vs fondeada</button>
-      <button type="button" role="tab" id="tab-disciplina" aria-controls="p-disciplina" data-tab="disciplina"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Disciplina y horario</button>
-      <button type="button" role="tab" id="tab-negocio" aria-controls="p-negocio" data-tab="negocio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Negocio de cuentas</button>
-    </div>
     <div class="tj-filters" id="filtros">
       <select class="dash-select" data-draw="firma" aria-label="Firma y plan"></select>
       <span class="tj-flab">Trading:</span>
@@ -558,6 +597,7 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
       </details>
     </div>
   </section>
+</main>
 </div>
 </div>
 
@@ -1769,11 +1809,15 @@ dash.draw('franjas', (el) => {
 <script>
 // Rediseño: pestañas, comparación por fase, disciplina, mapa de calor, embudo, recuperación y firmas.
 
-// Pestañas (se recuerdan en este navegador y en la dirección: #control, #fases, #disciplina, #negocio)
+// Pestañas en la barra lateral (se recuerdan en este navegador y en la dirección: #control, #fases, #disciplina, #negocio)
 (() => {
   const TABS = ['control', 'fases', 'disciplina', 'negocio'];
-  const KEY = 'diario.pestana';
+  const KEY = 'diario.pestana', KEYB = 'diario.barra';
   const btns = Array.from(document.querySelectorAll('.tabs [data-tab]'));
+  const shell = document.getElementById('shell');
+  const btnBarra = document.getElementById('btn-barra');
+  const titulo = document.getElementById('titulo-pestana');
+  const movil = () => window.matchMedia('(max-width: 899px)').matches;
   const pick = () => {
     const h = location.hash.slice(1);
     if (TABS.includes(h)) return h;
@@ -1781,11 +1825,39 @@ dash.draw('franjas', (el) => {
     try { s = localStorage.getItem(KEY); } catch (e) {}
     return TABS.includes(s) ? s : 'control';
   };
+
+  // Barra lateral: en computadora se oculta o se muestra (y se recuerda); en celular se abre encima del contenido.
+  function syncBarra() {
+    const abierta = movil() ? shell.classList.contains('movil') : !shell.classList.contains('oculta');
+    const txt = abierta ? 'Ocultar barra lateral' : 'Mostrar barra lateral';
+    btnBarra.setAttribute('aria-expanded', abierta ? 'true' : 'false');
+    btnBarra.setAttribute('aria-label', txt);
+    btnBarra.title = txt;
+  }
+  function ponerBarra(abierta) {
+    if (movil()) { shell.classList.toggle('movil', abierta); }
+    else {
+      shell.classList.toggle('oculta', !abierta);
+      try { localStorage.setItem(KEYB, abierta ? 'visible' : 'oculta'); } catch (e) {}
+      dash.setParams({barra: abierta ? 'visible' : 'oculta'});
+    }
+    syncBarra();
+  }
+  let guardada = null;
+  try { guardada = localStorage.getItem(KEYB); } catch (e) {}
+  shell.classList.toggle('oculta', guardada === 'oculta');
+  btnBarra.addEventListener('click', () => ponerBarra(btnBarra.getAttribute('aria-expanded') !== 'true'));
+  document.querySelectorAll('[data-ocultar-barra]').forEach((b) => b.addEventListener('click', () => { ponerBarra(false); btnBarra.focus(); }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && movil() && shell.classList.contains('movil')) { ponerBarra(false); btnBarra.focus(); } });
+  window.matchMedia('(max-width: 899px)').addEventListener('change', () => { shell.classList.remove('movil'); syncBarra(); dash.setParams({ancho: movil() ? 'movil' : 'pc'}); });
+  syncBarra();
+
   function show(t, focus) {
     btns.forEach((b) => {
       const on = b.dataset.tab === t;
       b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
-      if (on && focus) b.focus({preventScroll: true});
+      if (on && focus) b.focus();
+      if (on && titulo) titulo.textContent = b.querySelector('.tab-t').textContent;
     });
     TABS.forEach((x) => { const p = document.getElementById('p-' + x); if (p) p.hidden = x !== t; });
     try { localStorage.setItem(KEY, t); } catch (e) {}
@@ -1793,24 +1865,14 @@ dash.draw('franjas', (el) => {
     dash.setParams({tab: t});
   }
   btns.forEach((b, i) => {
-    b.addEventListener('click', () => show(b.dataset.tab));
+    b.addEventListener('click', () => { show(b.dataset.tab); if (movil()) ponerBarra(false); window.scrollTo(0, 0); });
     b.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const sig = e.key === 'ArrowDown' || e.key === 'ArrowRight', ant = e.key === 'ArrowUp' || e.key === 'ArrowLeft';
+      if (!sig && !ant) return;
       e.preventDefault();
-      const k = (i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+      const k = (i + (sig ? 1 : -1) + btns.length) % btns.length;
       show(btns[k].dataset.tab, true);
     });
-  });
-  // En pantallas angostas, la pestaña elegida queda a la vista en la barra.
-  let alineada = null;
-  dash.onData(() => {
-    const t = (dash.params() || {}).tab;
-    const b = btns.find((x) => x.dataset.tab === t);
-    if (!b || alineada === t) return;
-    const bar = b.parentElement;
-    if (!bar.clientWidth) return;
-    bar.scrollLeft = bar.scrollWidth > bar.clientWidth ? Math.max(0, b.offsetLeft - bar.offsetLeft - 24) : 0;
-    alineada = t;
   });
   window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h)) show(h); });
   document.querySelectorAll('[data-swc]').forEach((s) => { s.style.background = dash.colors[Number(s.dataset.swc)] || dash.colors[0]; });
