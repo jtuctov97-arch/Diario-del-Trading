@@ -5,49 +5,261 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)">
 <title>Diario de Trading</title>
 <style>
 :root{
   color-scheme: light dark;
-  --font-anthropic-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-anthropic-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  --color-bg:#faf9f5; --color-panel:#ffffff; --color-fg:#141413; --color-fg-muted:#6f6d66; --color-border-line:#e5e2d9;
-  --color-ok:#2e7d4f; --color-bad:#c0432e; --color-warn:#b7791f;
-  --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:12px; --cds-gap-lg:16px; --cds-gap-xl:32px;
-  --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:16px; --cds-pad-xl:24px;
-  --cds-font-size-title:34px; --cds-font-size-heading:20px; --cds-font-size-body:16px; --cds-font-size-caption:13px;
-  --cds-font-weight-medium:600; --cds-radius:10px;
-  --cds-text-secondary:#6f6d66; --cds-chart-grid:#ebe8df; --cds-chart-axis:#c9c5b9; --cds-chart-reference:#9c988c; --cds-chart-muted:#d6d2c6;
-  --cds-surface-popover:#ffffff; --cds-border:#e5e2d9; --cds-shadow-popover:0 6px 24px rgba(20,20,19,.12);
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-bg:#f4f6f9; --color-panel:#ffffff; --color-tile:#f1f3f6; --color-fg:#111827; --color-fg-muted:#667085; --color-border-line:#e3e7ee;
+  --color-accent:#2563eb; --color-accent-bg:#e7efff; --color-ok:#15803d; --color-bad:#d92d20; --color-warn:#b45309;
+  --color-ok-bg:#e9f7ee; --color-bad-bg:#fdeceb; --color-warn-bg:#fdf3e2;
+  --cds-text-secondary:#667085; --cds-chart-grid:#edf0f4; --cds-chart-axis:#cfd5de; --cds-chart-reference:#98a2b3; --cds-chart-muted:#d5dae2;
+  --cds-surface-popover:#ffffff; --cds-border:#e3e7ee; --cds-shadow-popover:0 10px 28px rgba(16,24,40,.14);
+  --r:10px; --r-lg:14px;
 }
 @media (prefers-color-scheme: dark){:root{
-  --color-bg:#1f1e1c; --color-panel:#2a2926; --color-fg:#f0eee6; --color-fg-muted:#a7a397; --color-border-line:#3c3a35;
-  --color-ok:#5cc48a; --color-bad:#ec7a63; --color-warn:#e6ad4f;
-  --cds-text-secondary:#a7a397; --cds-chart-grid:#35332f; --cds-chart-axis:#55524b; --cds-chart-reference:#7d796e; --cds-chart-muted:#4a4842;
-  --cds-surface-popover:#2f2e2a; --cds-border:#45433d; --cds-shadow-popover:0 8px 28px rgba(0,0,0,.45);
+  --color-bg:#0d1117; --color-panel:#151b23; --color-tile:#1c232d; --color-fg:#e6edf3; --color-fg-muted:#8d96a3; --color-border-line:#29313c;
+  --color-accent:#58a6ff; --color-accent-bg:rgba(56,139,253,.16); --color-ok:#3fb950; --color-bad:#f85149; --color-warn:#d29922;
+  --color-ok-bg:rgba(63,185,80,.14); --color-bad-bg:rgba(248,81,73,.14); --color-warn-bg:rgba(210,153,34,.16);
+  --cds-text-secondary:#8d96a3; --cds-chart-grid:#1f2630; --cds-chart-axis:#323b47; --cds-chart-reference:#6e7681; --cds-chart-muted:#323b47;
+  --cds-surface-popover:#1c232d; --cds-border:#323b47; --cds-shadow-popover:0 10px 28px rgba(0,0,0,.5);
 }}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
-body{font:16px/1.5 var(--font-anthropic-sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
 .hide{display:none!important}
 [hidden]{display:none!important}
-.dash-select{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 30px 6px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);min-height:34px;max-width:100%;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--color-fg-muted) 50%),linear-gradient(135deg,var(--color-fg-muted) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
-.bar{max-width:1080px;margin:0 auto;padding:10px 16px 0;display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-@media(min-width:900px){.bar{padding:14px 24px 0}}
-.bar button{border:1px solid var(--color-border-line);background:var(--color-panel);border-radius:var(--cds-radius);padding:6px 12px;cursor:pointer;color:var(--color-fg)}
-.bar .lnk{border:0;background:none;text-decoration:underline;color:var(--color-fg-muted);padding:0}
-.tj{padding:var(--cds-pad-md) 16px 48px}
-.setup{max-width:520px;margin:56px auto;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:14px;padding:24px;display:grid;gap:14px;font-family:var(--font-anthropic-sans)}
-.setup h2{font-family:var(--font-anthropic-serif);font-weight:400;font-size:28px;margin:0}
-.setup p{margin:0;color:var(--color-fg-muted);font-size:15px}
-.setup label{display:grid;gap:5px;font-size:13px;color:var(--color-fg-muted);font-weight:600}
-.setup input{font-size:16px;font-weight:400;color:var(--color-fg);min-height:44px;padding:8px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg)}
-.setup .go{min-height:46px;border:0;border-radius:var(--cds-radius);background:var(--color-fg);color:var(--color-bg);font-weight:600;cursor:pointer}
+svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Conexión */
+.setup{max-width:500px;margin:64px auto;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--r-lg);padding:28px;display:grid;gap:14px}
+.setup h2{font-weight:650;font-size:24px;margin:0}
+.setup p{margin:0;color:var(--color-fg-muted);font-size:14px}
+.setup label{display:grid;gap:6px;font-size:13px;color:var(--color-fg-muted);font-weight:600}
+.setup input{font-size:16px;font-weight:400;color:var(--color-fg);min-height:44px;padding:8px 12px;border:1px solid var(--color-border-line);border-radius:var(--r);background:var(--color-bg)}
+.setup .go{min-height:46px;border:0;border-radius:var(--r);background:var(--color-accent);color:#fff;font-weight:600;cursor:pointer}
 .setup .err{color:var(--color-bad);font-weight:600;font-size:14px}
 .setup .err:empty{display:none}
+
+/* Estructura */
+.tj{max-width:1200px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px}
+@media(min-width:900px){.tj{padding:28px 28px 64px}}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--color-accent);color:#fff;display:grid;place-items:center;flex:none}
+.logo svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tj-title{font-size:22px;font-weight:650;margin:0;letter-spacing:-.01em;line-height:1.2}
+.tj-kicker{margin:2px 0 0;font-size:13px;color:var(--color-fg-muted)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--color-fg-muted)}
+.bar button{border:1px solid var(--color-border-line);background:var(--color-panel);border-radius:var(--r);padding:6px 12px;cursor:pointer;color:var(--color-fg);display:inline-flex;align-items:center;gap:6px}
+.bar button:disabled{opacity:.6;cursor:progress}
+.bar .lnk{border:0;background:none;text-decoration:underline;color:var(--color-fg-muted);padding:0}
+.tj-lead{margin:0;color:var(--color-fg-muted);font-size:15px;max-width:900px}
+.tj-lead b{color:var(--color-fg);font-weight:600;font-variant-numeric:tabular-nums}
+.tj-lead b.tj-pos{color:var(--color-ok)} .tj-lead b.tj-neg{color:var(--color-bad)}
+
+/* Pestañas y filtros */
+.nav{position:sticky;top:0;z-index:5;background:var(--color-bg);margin:0 -16px;padding:0 16px;border-bottom:1px solid var(--color-border-line)}
+@media(min-width:900px){.nav{margin:0 -28px;padding:0 28px}}
+@media(max-width:700px){.nav{position:static}}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;border:0;background:none;padding:12px 14px 10px;border-bottom:2px solid transparent;color:var(--color-fg-muted);font-weight:500;cursor:pointer}
+.tabs button:hover{color:var(--color-fg)}
+.tabs button[aria-selected=true]{color:var(--color-fg);border-bottom-color:var(--color-accent);font-weight:600}
+.tabs button[aria-selected=true] svg{stroke:var(--color-accent)}
+.tj-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0 12px}
+.tj-flab{font-size:13px;color:var(--color-fg-muted);margin-left:4px}
+.dash-select{font-size:13px;padding:6px 30px 6px 10px;border:1px solid var(--color-border-line);border-radius:var(--r);background-color:var(--color-panel);color:var(--color-fg);min-height:34px;max-width:100%;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--color-fg-muted) 50%),linear-gradient(135deg,var(--color-fg-muted) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.tj-seg{display:inline-flex;background:var(--color-tile);border-radius:var(--r);padding:3px;gap:2px}
+.tj-seg button{font-size:13px;padding:5px 11px;border:0;border-radius:8px;background:transparent;color:var(--color-fg-muted);cursor:pointer}
+.tj-seg button.tj-on{background:var(--color-panel);color:var(--color-fg);font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+
+/* Paneles y tarjetas */
+.panel{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--r-lg);padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(min-width:900px){.card{padding:18px 22px}}
+.card-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.tj-h2{font-size:16px;font-weight:650;margin:0;letter-spacing:-.005em}
+.tj-h3{font-size:14px;font-weight:600;margin:0}
+.tj-note{color:var(--color-fg-muted);font-size:13px;margin:0}
+.tj-note b{color:var(--color-fg);font-weight:600;font-variant-numeric:tabular-nums}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px}
+.grid-eq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:899px){.grid-2,.grid-eq{grid-template-columns:minmax(0,1fr)}}
+.tj-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.tj-cards.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tj-cards.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){.tj-cards.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tj-cards .tj-card{background:var(--color-tile);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.panel > .tj-cards .tj-card{background:var(--color-panel);border:1px solid var(--color-border-line)}
+.tj-card-l{font-size:12.5px;color:var(--color-fg-muted)}
+.tj-card-v{font-weight:650;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.25;letter-spacing:-.01em}
+.tj-card-v.tj-sm{font-size:17px}
+.tj-card-s{font-size:12px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.tj-pos{color:var(--color-ok)} .tj-neg{color:var(--color-bad)} .tj-warn{color:var(--color-warn)}
+.kv-list{display:flex;flex-direction:column}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 0;border-bottom:1px solid var(--color-border-line);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv > span:first-child{color:var(--color-fg-muted)}
+.kv b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.kv small{display:block;font-size:12px;color:var(--color-fg-muted);font-weight:400;text-align:right}
+
+/* Gráficos */
+.tj-chart{position:relative;min-height:260px}
+.tj-chart.tj-chart-sm{min-height:220px}
+.tj-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--color-fg-muted)}
+.tj-legend span{display:inline-flex;align-items:center;gap:6px}
+.tj-sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tj-chart svg text{fill:var(--cds-text-secondary);font-size:12px}
+.tj-chart .domain,.tj-chart .tick line{stroke:var(--cds-chart-grid)}
+.tj-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--r);padding:8px 10px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:2}
+.tj-tip b{display:block;margin-bottom:2px}
+
+/* Simuladores */
+.tj-sim{background:var(--color-tile);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.tj-sim .tj-card{background:var(--color-panel)}
+.tj-simrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:var(--color-fg-muted)}
+.tj-simrow input[type=range]{flex:1 1 160px;min-width:120px;accent-color:var(--color-accent)}
+.tj-simrow b{color:var(--color-fg);font-size:15px;font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
+.tj-link{font-size:13px;border:0;background:transparent;color:var(--color-accent);cursor:pointer;padding:0;align-self:flex-start}
+.tj-num{font-size:15px;width:140px;padding:6px 8px;border:1px solid var(--color-border-line);border-radius:var(--r);background:var(--color-panel);color:var(--color-fg);font-variant-numeric:tabular-nums}
+
+/* Calendario */
+.tj-calnav{display:flex;align-items:center;gap:8px}
+.tj-calnav button{border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:var(--r);width:32px;height:32px;cursor:pointer}
+.tj-calmonth{min-width:130px;text-align:center;font-weight:600}
+.tj-calhead,.tj-calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.1fr);gap:5px}
+.tj-calhead div{font-size:12px;color:var(--color-fg-muted);padding:0 4px}
+.tj-day{position:relative;text-align:left;min-height:74px;padding:7px;border-radius:var(--r);border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);display:flex;flex-direction:column;gap:2px;cursor:default;overflow:hidden}
+@media(min-width:900px){.tj-day{min-height:84px}}
+.tj-day.tj-out{opacity:.35}
+.tj-day.tj-has{cursor:pointer}
+.tj-day.tj-has:hover{border-color:var(--color-fg-muted)}
+.tj-day.tj-up{background:var(--color-ok-bg);border-color:color-mix(in srgb,var(--color-ok) 35%,var(--color-border-line))}
+.tj-day.tj-down{background:var(--color-bad-bg);border-color:color-mix(in srgb,var(--color-bad) 35%,var(--color-border-line))}
+.tj-day.tj-sel{outline:2px solid var(--color-accent);outline-offset:1px}
+.tj-day.tj-today .tj-dn{color:var(--color-accent)}
+.tj-dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--color-warn)}
+.tj-dotkey{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--color-warn);margin-right:4px;vertical-align:middle}
+.tj-dn{font-size:12px;font-weight:600}
+.tj-dp{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tj-dt{font-size:11px;color:var(--color-fg-muted)}
+.tj-wk{background:transparent;border-style:dashed}
+.tj-calgrid{container:tjcal / inline-size}
+.tj-short{display:none}
+@container tjcal (max-width:620px){
+  .tj-day{padding:5px 4px}
+  .tj-full{display:none}
+  .tj-short{display:inline}
+  .tj-dp{font-size:12px;text-overflow:clip}
+  .tj-dt{font-size:10px}
+  .tj-dot{top:4px;right:4px;width:6px;height:6px}
+}
+.tj-detail{background:var(--color-tile);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.tj-detail-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tj-detail-top button{font-size:13px;border:0;background:transparent;color:var(--color-fg-muted);cursor:pointer}
+
+/* Tablas */
+.tj-tablewrap{overflow-x:auto}
+.tj-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.tj-table th{text-align:left;font-weight:600;color:var(--color-fg-muted);padding:7px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.tj-table td{padding:7px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.tj-table tr:last-child td{border-bottom:0}
+.tj-table .tj-r{text-align:right}
+.tj-table td.tj-wrap{white-space:normal;min-width:220px}
+.tj-table tr.tj-selrow td{background:var(--color-accent-bg)}
+
+/* Etiquetas y barras */
+.tj-tag{display:inline-block;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--color-tile);color:var(--color-fg-muted);white-space:nowrap}
+.tj-tag.tj-tag-warn{color:var(--color-warn);background:var(--color-warn-bg)}
+.tj-tag.tj-tag-ok{color:var(--color-ok);background:var(--color-ok-bg)}
+.tj-tag.tj-tag-bad{color:var(--color-bad);background:var(--color-bad-bg)}
+.tj-tag.tj-tag-acc{color:var(--color-accent);background:var(--color-accent-bg)}
+.tj-sub{display:block;margin-top:2px;color:var(--color-fg-muted)}
+.tj-bar{height:7px;border-radius:4px;background:var(--color-tile);overflow:hidden}
+.tj-bar i{display:block;height:100%;background:var(--color-ok);border-radius:4px}
+.tj-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.tj-row span:first-child{color:var(--color-fg-muted)}
+.tj-acc{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.tj-acc .tj-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.tj-acc .tj-card-v{font-size:20px}
+.tj-acc .tj-bl{font-size:12px;color:var(--color-fg-muted);display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+
+/* Franjas */
+.tj-fr{display:grid;grid-template-columns:110px 1fr 120px;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums;padding:3px 0}
+.tj-fr.tj-fr-in > span:first-child{font-weight:600;color:var(--color-accent)}
+.tj-frtrack{position:relative;height:20px}
+.tj-frtrack i{position:absolute;top:3px;bottom:3px;border-radius:4px}
+.tj-frzero{position:absolute;top:0;bottom:0;width:1px;background:var(--cds-chart-axis)}
+.dv{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,1fr);font-size:13px;font-variant-numeric:tabular-nums}
+.dv > span{color:var(--color-fg-muted);display:flex;align-items:center}
+.dv > span.dv-in{color:var(--color-accent);font-weight:600}
+.dv .dv-n{border-right:1px solid var(--cds-chart-axis)}
+.dv .dv-b{display:flex;align-items:center;gap:6px;min-height:16px}
+.dv .dv-n .dv-b{flex-direction:row-reverse}
+.dv .dv-b i{display:block;height:11px}
+.dv .dv-b em{font-style:normal;font-size:12px;color:var(--color-fg-muted);white-space:nowrap}
+
+/* Comparación por fase */
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.cmp-c{border:1px solid var(--color-border-line);border-radius:var(--r);padding:12px 16px}
+.cmp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:6px}
+.cmp-h span:last-child{font-size:12px;color:var(--color-fg-muted)}
+.cmp .kv{font-size:13.5px;padding:7px 0}
+.cmp .kv b.tj-best::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--color-accent);margin-left:6px;vertical-align:middle}
+
+/* Reglas */
+.rules{display:flex;flex-direction:column}
+.rule{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(90px,170px) 120px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--color-border-line);font-size:14px}
+.rule:last-child{border-bottom:0}
+.rule .st{width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.rule .st svg{width:14px;height:14px;stroke-width:2.6}
+.rule .st.ok{background:var(--color-ok-bg);color:var(--color-ok)}
+.rule .st.bad{background:var(--color-bad-bg);color:var(--color-bad)}
+.rule .st.na{background:var(--color-tile);color:var(--color-fg-muted)}
+.rule .det{font-size:12.5px;color:var(--color-fg-muted)}
+.rule .pc{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--color-fg-muted);text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.rule{grid-template-columns:26px minmax(0,1fr) 92px}.rule .det{grid-column:2 / 4;grid-row:2}}
+
+/* Mapa de calor */
+.hm{display:grid;gap:4px;font-size:12px;font-variant-numeric:tabular-nums}
+.hm > span{color:var(--color-fg-muted);display:flex;align-items:center}
+.hm > span.hm-c{justify-content:center}
+.hm > span.dv-in{color:var(--color-accent);font-weight:600}
+.hm .cell{height:44px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--color-tile);line-height:1.2}
+.hm .cell b{font-weight:600;font-size:12.5px}
+.hm .cell small{font-size:10.5px;color:var(--color-fg-muted)}
+
+/* Negocio */
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.hero-v{font-size:52px;font-weight:650;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.meter{height:12px;border-radius:6px;background:var(--color-tile);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:6px;background:var(--color-accent);width:0}
+.fun{display:flex;flex-direction:column;gap:8px}
+.fun-r{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
+.fun-r > span{color:var(--color-fg-muted)}
+.fun-b{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.fun-b i{display:block;height:20px;border-radius:0 6px 6px 0;background:var(--color-accent);min-width:3px}
+.fun-b b{font-weight:600}
+.fun-b em{font-style:normal;color:var(--color-fg-muted);font-size:12px}
+@media(max-width:560px){.fun-r{grid-template-columns:120px minmax(0,1fr)}}
+.tj-fold > summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tj-fold > summary::-webkit-details-marker{display:none}
+.tj-fold > summary::before{content:'▸';color:var(--color-fg-muted);width:1em}
+.tj-fold[open] > summary::before{content:'▾'}
+.tj-fold-hint{font-size:13px;color:var(--color-accent)}
+.tj-fold .tj-hint-close{display:none}
+.tj-fold[open] .tj-hint-open{display:none}
+.tj-fold[open] .tj-hint-close{display:inline}
+.tj-fold-body{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -61,241 +273,127 @@ button,input,select{font:inherit;color:inherit}
 </form>
 
 <div id="app" class="hide">
-  <div class="bar"><span id="estado">Cargando tus datos…</span><button type="button" id="recargar">↻ Actualizar</button><button type="button" class="lnk" id="desconectar">Cambiar conexión</button></div>
-<style>
-.tj { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); width: 100%; max-width: 1080px; margin: 0 auto; box-sizing: border-box; }
-@media (min-width: 900px) { .tj { padding: var(--cds-pad-lg) var(--cds-pad-xl); } .tj .tj-day { min-height: 82px; } }
-.tj-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
-.tj-lead { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-body); }
-.tj-lead b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
-.tj-lead b.tj-pos { color: var(--color-ok); }
-.tj-lead b.tj-neg { color: var(--color-bad); }
-.tj-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
-.tj-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
-.tj-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
-.tj-note b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
-.tj-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; position: sticky; top: 0; z-index: 3; background: var(--color-bg); padding: var(--cds-pad-sm) 0; }
-.tj-flab { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-left: var(--cds-gap-sm); }
-.tj-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
-.tj-seg button { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 12px; border: 0; background: transparent; color: var(--color-fg-muted); cursor: pointer; }
-.tj-seg button + button { border-left: 1px solid var(--color-border-line); }
-.tj-seg button.tj-on { background: var(--color-panel); color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
-.tj-sec { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
-.tj-sechead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); }
-.tj-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--cds-gap-sm); }
-.tj-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); display: flex; flex-direction: column; gap: 4px; }
-.tj-card-l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-.tj-card-v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.2; }
-.tj-card-s { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
-.tj-pos { color: var(--color-ok); }
-.tj-neg { color: var(--color-bad); }
-.tj-warn { color: var(--color-warn); }
-.tj-chart { position: relative; min-height: 260px; }
-.tj-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-.tj-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.tj-sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-.tj-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
-.tj-chart .domain, .tj-chart .tick line { stroke: var(--cds-chart-grid); }
-.tj-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
-.tj-tip b { display: block; margin-bottom: 2px; }
-.tj-sim { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
-.tj-sim .tj-card { background: var(--color-bg); }
-.tj-simrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-.tj-simrow input[type=range] { flex: 1 1 160px; min-width: 120px; accent-color: var(--color-ok); }
-.tj-simrow b { color: var(--color-fg); font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; min-width: 48px; text-align: right; }
-.tj-link { font: inherit; font-size: var(--cds-font-size-caption); border: 0; background: transparent; color: var(--color-fg-muted); text-decoration: underline; cursor: pointer; padding: 0; align-self: flex-start; }
-.tj-calnav { display: flex; align-items: center; gap: var(--cds-gap-sm); }
-.tj-calnav button { font: inherit; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); border-radius: var(--cds-radius); width: 32px; height: 32px; cursor: pointer; }
-.tj-calmonth { min-width: 130px; text-align: center; font-weight: var(--cds-font-weight-medium); }
-.tj-calhead, .tj-calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 1.1fr); gap: 4px; }
-.tj-calhead div { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 0 4px; }
-.tj-day { position: relative; font: inherit; text-align: left; min-height: 74px; padding: 6px; border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); display: flex; flex-direction: column; gap: 2px; cursor: default; overflow: hidden; }
-.tj-day.tj-out { opacity: .35; }
-.tj-day.tj-has { cursor: pointer; }
-.tj-day.tj-up { background: color-mix(in srgb, var(--color-ok) 14%, var(--color-panel)); border-color: color-mix(in srgb, var(--color-ok) 40%, var(--color-border-line)); }
-.tj-day.tj-down { background: color-mix(in srgb, var(--color-bad) 12%, var(--color-panel)); border-color: color-mix(in srgb, var(--color-bad) 40%, var(--color-border-line)); }
-.tj-day.tj-sel { outline: 2px solid var(--color-fg); outline-offset: 1px; }
-.tj-day.tj-today .tj-dn { text-decoration: underline; }
-.tj-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-warn); }
-.tj-dotkey { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--color-warn); margin-right: 4px; vertical-align: middle; }
-.tj-dn { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
-.tj-dp { font-size: 13px; font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tj-dt { font-size: 11px; color: var(--color-fg-muted); }
-.tj-wk { background: transparent; border-style: dashed; }
-.tj-calgrid { container: tjcal / inline-size; }
-.tj-short { display: none; }
-@container tjcal (max-width: 620px) {
-  .tj-day { padding: 5px 4px; }
-  .tj-full { display: none; }
-  .tj-short { display: inline; }
-  .tj-dp { font-size: 12px; text-overflow: clip; }
-  .tj-dt { font-size: 10px; }
-  .tj-dot { top: 4px; right: 4px; width: 6px; height: 6px; }
-}
-.tj-detail { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
-.tj-detail-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); flex-wrap: wrap; }
-.tj-detail-top button { font: inherit; font-size: var(--cds-font-size-caption); border: 0; background: transparent; color: var(--color-fg-muted); cursor: pointer; }
-.tj-tablewrap { overflow-x: auto; }
-.tj-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
-.tj-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-.tj-table td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-.tj-table .tj-r { text-align: right; }
-.tj-table td.tj-wrap { white-space: normal; min-width: 220px; }
-.tj-acc { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--cds-gap-sm); }
-.tj-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--color-bg); border: 1px solid var(--color-border-line); color: var(--color-fg-muted); white-space: nowrap; }
-.tj-tag.tj-tag-warn { color: var(--color-warn); border-color: color-mix(in srgb, var(--color-warn) 45%, var(--color-border-line)); }
-.tj-tag.tj-tag-ok { color: var(--color-ok); border-color: color-mix(in srgb, var(--color-ok) 45%, var(--color-border-line)); }
-.tj-tag.tj-tag-bad { color: var(--color-bad); border-color: color-mix(in srgb, var(--color-bad) 45%, var(--color-border-line)); }
-.tj-sub { display: block; margin-top: 2px; color: var(--color-fg-muted); }
-.tj-bar { height: 8px; border-radius: 4px; background: var(--color-bg); border: 1px solid var(--color-border-line); overflow: hidden; }
-.tj-bar i { display: block; height: 100%; background: var(--color-ok); }
-.tj-row { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
-.tj-row span:first-child { color: var(--color-fg-muted); }
-.tj-fr { display: grid; grid-template-columns: 110px 1fr 110px; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
-.tj-fr.tj-fr-in > span:first-child { font-weight: var(--cds-font-weight-medium); }
-.tj-frtrack { position: relative; height: 18px; }
-.tj-frtrack i { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; }
-.tj-frzero { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--cds-chart-axis); }
-.tj-details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
-.tj-fold > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); }
-.tj-fold > summary::-webkit-details-marker { display: none; }
-.tj-fold > summary::before { content: '▸'; color: var(--color-fg-muted); width: 1em; }
-.tj-fold[open] > summary::before { content: '▾'; }
-.tj-fold-hint { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-decoration: underline; }
-.tj-fold .tj-hint-close { display: none; }
-.tj-fold[open] .tj-hint-open { display: none; }
-.tj-fold[open] .tj-hint-close { display: inline; }
-.tj-fold-body { display: flex; flex-direction: column; gap: var(--cds-gap-md); margin-top: var(--cds-gap-md); }
-.tj-card-v.tj-sm { font-size: 18px; }
-.tj-num { font: inherit; font-size: var(--cds-font-size-body); width: 140px; padding: 6px 8px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); font-variant-numeric: tabular-nums; }
-.tj-chart.tj-chart-sm { min-height: 220px; }
-</style>
-
 <div class="tj">
-  <header id="resumen">
-    <h1 class="tj-title">Diario de Trading</h1>
-    <p class="tj-lead">Llevas <b data-draw="lead-inv">—</b> invertidos y <b data-draw="lead-ret">—</b> retirados: neto <b data-draw="lead-net">—</b>. En trading, las evaluaciones van <b data-draw="lead-ev">—</b> y las fondeadas <b data-draw="lead-fd">—</b>.</p>
-    <p class="tj-note">Último dato registrado: <b data-draw="ultimo">—</b></p>
-  </header>
-
-  <div class="tj-filters" id="filtros">
-    <select class="dash-select" data-draw="firma" aria-label="Firma y plan"></select>
-    <span class="tj-flab">Trading:</span>
-    <div class="tj-seg" role="group" aria-label="Etapa">
-      <button type="button" data-etapa="">Todo</button>
-      <button type="button" data-etapa="Challenge">Evaluaciones</button>
-      <button type="button" data-etapa="Fondeada">Fondeadas</button>
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+      <div><h1 class="tj-title">Diario de Trading</h1><p class="tj-kicker">MNQ · cuentas de fondeo · hora de Nueva York · último dato <b data-draw="ultimo">—</b></p></div>
     </div>
-    <select class="dash-select" data-draw="cuenta" aria-label="Cuenta"></select>
+    <div class="bar"><span id="estado">Cargando tus datos…</span><button type="button" id="recargar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Actualizar</button><button type="button" class="lnk" id="desconectar">Cambiar conexión</button></div>
+  </header>
+  <p class="tj-lead" id="resumen">Llevas <b data-draw="lead-inv">—</b> invertidos y <b data-draw="lead-ret">—</b> retirados: neto <b data-draw="lead-net">—</b>. En trading, las evaluaciones van <b data-draw="lead-ev">—</b> y las fondeadas <b data-draw="lead-fd">—</b>.</p>
+
+  <div class="nav">
+    <div class="tabs" role="tablist" aria-label="Secciones del diario">
+      <button type="button" role="tab" id="tab-control" aria-controls="p-control" data-tab="control"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Centro de control</button>
+      <button type="button" role="tab" id="tab-fases" aria-controls="p-fases" data-tab="fases"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>Evaluación vs fondeada</button>
+      <button type="button" role="tab" id="tab-disciplina" aria-controls="p-disciplina" data-tab="disciplina"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Disciplina y horario</button>
+      <button type="button" role="tab" id="tab-negocio" aria-controls="p-negocio" data-tab="negocio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Negocio de cuentas</button>
+    </div>
+    <div class="tj-filters" id="filtros">
+      <select class="dash-select" data-draw="firma" aria-label="Firma y plan"></select>
+      <span class="tj-flab">Trading:</span>
+      <div class="tj-seg" role="group" aria-label="Etapa">
+        <button type="button" data-etapa="">Todo</button>
+        <button type="button" data-etapa="Challenge">Evaluaciones</button>
+        <button type="button" data-etapa="Fondeada">Fondeadas</button>
+      </div>
+      <select class="dash-select" data-draw="cuenta" aria-label="Cuenta"></select>
+    </div>
   </div>
 
-  <section class="tj-sec" id="dinero">
-    <h2 class="tj-h2">Dinero real</h2>
-    <p class="tj-note">Lo que de verdad salió y entró a tu bolsillo: compras y resets de evaluaciones contra retiros cobrados. Perder una evaluación te cuesta lo que pagaste por ella, no el saldo de la cuenta.</p>
-    <div class="tj-cards">
+  <!-- 1 · Centro de control -->
+  <section class="panel" id="p-control" role="tabpanel" aria-labelledby="tab-control">
+    <div class="tj-cards k4" id="dinero">
       <div class="tj-card"><span class="tj-card-l">Invertido</span><span class="tj-card-v" data-draw="m-inv">—</span><span class="tj-card-s">compras y resets</span></div>
       <div class="tj-card"><span class="tj-card-l">Retirado</span><span class="tj-card-v" data-draw="m-ret">—</span><span class="tj-card-s"><span data-draw="m-nret">—</span> retiros cobrados</span></div>
       <div class="tj-card"><span class="tj-card-l">Neto</span><span class="tj-card-v" data-draw="m-net">—</span><span class="tj-card-s">retirado − invertido</span></div>
       <div class="tj-card"><span class="tj-card-l">ROI</span><span class="tj-card-v" data-draw="m-roi">—</span><span class="tj-card-s">recuperado <span data-draw="m-rec">—</span> de lo invertido</span></div>
     </div>
-    <div class="tj-legend" id="caja-leyenda">
-      <span><i class="tj-sw" data-sw="0"></i>Invertido (acumulado)</span>
-      <span><i class="tj-sw" data-sw="1"></i>Retirado (acumulado)</span>
-      <span><i class="tj-sw" data-sw="2"></i>Neto</span>
-    </div>
-    <div class="tj-chart" id="caja" data-draw="caja"></div>
-  </section>
 
-  <section class="tj-sec" id="embudo">
-    <h2 class="tj-h2">De evaluación a retiro</h2>
-    <p class="tj-note">Cuántas evaluaciones pagadas terminan en dinero cobrado y cuánto te cuesta, en promedio, cada retiro. "Para no perder" es el porcentaje de cuentas fondeadas que tiene que llegar a retiro para que lo cobrado cubra lo pagado, con tu tasa de aprobación y tu retiro promedio.</p>
-    <div class="tj-cards">
-      <div class="tj-card"><span class="tj-card-l">Evaluaciones pagadas</span><span class="tj-card-v" data-draw="e-pag">—</span><span class="tj-card-s">compras y resets · <span data-draw="e-cmed">—</span> c/u</span></div>
-      <div class="tj-card"><span class="tj-card-l">Aprobadas</span><span class="tj-card-v" data-draw="e-apr">—</span><span class="tj-card-s">+ <span data-draw="e-rev">—</span> en revisión · <span data-draw="e-apr-pct">—</span> de las pagadas</span></div>
-      <div class="tj-card"><span class="tj-card-l">Retiros cobrados</span><span class="tj-card-v" data-draw="e-ret">—</span><span class="tj-card-s">de <span data-draw="e-fond">—</span> fondeadas · <span data-draw="e-rmed">—</span> c/u</span></div>
-      <div class="tj-card"><span class="tj-card-l">Evaluación → retiro</span><span class="tj-card-v" data-draw="e-conv">—</span><span class="tj-card-s">de cada evaluación pagada (Víctor: ~10%)</span></div>
-      <div class="tj-card"><span class="tj-card-l">Costo por retiro</span><span class="tj-card-v" data-draw="e-cpr">—</span><span class="tj-card-s">invertido ÷ retiros cobrados</span></div>
-      <div class="tj-card"><span class="tj-card-l">Fondeada → retiro</span><span class="tj-card-v" data-draw="e-fconv">—</span><span class="tj-card-s">fondeadas que llegaron a cobrar</span></div>
-      <div class="tj-card"><span class="tj-card-l">Para no perder</span><span class="tj-card-v" data-draw="e-be">—</span><span class="tj-card-s">de las fondeadas debe llegar a retiro</span></div>
-      <div class="tj-card"><span class="tj-card-l">Ganancia esperada</span><span class="tj-card-v" data-draw="e-ev">—</span><span class="tj-card-s">por cada evaluación que compras</span></div>
-    </div>
-
-    <div class="tj-sim" id="simulador">
-      <h3 class="tj-h3">¿Y si más fondeadas llegan a retiro?</h3>
-      <label class="tj-simrow"><span>Fondeadas que llegan a retiro</span><input type="range" min="0" max="100" step="1" value="0" data-sim aria-label="Porcentaje de fondeadas que llegan a retiro"><b data-draw="sim-pct">—</b></label>
-      <div class="tj-cards">
-        <div class="tj-card"><span class="tj-card-l">Ganancia esperada por evaluación</span><span class="tj-card-v" data-draw="sim-ev">—</span><span class="tj-card-s">aprobación × fondeada→retiro × retiro medio − costo medio</span></div>
-        <div class="tj-card"><span class="tj-card-l">Por cada 10 evaluaciones</span><span class="tj-card-v" data-draw="sim-ev10">—</span><span class="tj-card-s">lo que esperas ganar o perder</span></div>
+    <div class="grid-2">
+      <div class="card" id="curva">
+        <div class="card-h">
+          <h2 class="tj-h2">Curva de P&amp;L de trading</h2>
+          <div class="tj-seg" role="group" aria-label="Agrupar por">
+            <button type="button" data-gran="dia">Día</button>
+            <button type="button" data-gran="semana">Semana</button>
+            <button type="button" data-gran="mes">Mes</button>
+            <button type="button" data-gran="ano">Año</button>
+          </div>
+        </div>
+        <div class="tj-legend" id="curva-leyenda">
+          <span data-serie="Challenge"><i class="tj-sw" data-sw="0"></i>Evaluaciones</span>
+          <span data-serie="Fondeada"><i class="tj-sw" data-sw="1"></i>Fondeadas</span>
+        </div>
+        <div class="tj-chart" data-draw="equity"></div>
+        <p class="tj-note">P&amp;L acumulado dentro de las cuentas. No es dinero tuyo: lo que ganas o pierdes de verdad son los cuatro números de arriba.</p>
       </div>
-      <p class="tj-note">Usa tu aprobación de <b data-draw="sim-p">—</b>, tu costo medio de <b data-draw="sim-c">—</b> y tu retiro medio de <b data-draw="sim-r">—</b>. Hoy llegan a retiro <b data-draw="sim-hoy">—</b> de tus fondeadas; desde <b data-draw="sim-be">—</b> empiezas a ganar.</p>
-      <button type="button" class="tj-link" data-sim-reset>Volver a tu tasa actual</button>
-    </div>
-  </section>
-
-  <section class="tj-sec" id="matematicas">
-    <h2 class="tj-h2">Matemáticas del fondeo</h2>
-    <p class="tj-lead">Cada evaluación que pagas tiene <b data-draw="mt-p">—</b> de probabilidad de terminar en retiro. Para que el riesgo de quedarte sin bankroll antes de cobrar baje al 5%, necesitas poder pagar <b data-draw="mt-n5">—</b> evaluaciones seguidas (unos <b data-draw="mt-b5">—</b>).</p>
-    <p class="tj-note">Fórmulas del video de Víctor: probabilidad de retiro = aprobación × fondeadas que llegan a retiro; riesgo de ruina = (1 − esa probabilidad) elevado al número de evaluaciones que puedes pagar. Son estimaciones con tus propios números, no predicciones: con pocas cuentas todavía cambian mucho.</p>
-    <div class="tj-cards">
-      <div class="tj-card"><span class="tj-card-l">Una evaluación termina en retiro</span><span class="tj-card-v" data-draw="mt-p2">—</span><span class="tj-card-s"><span data-draw="mt-apr">—</span> aprobación × <span data-draw="mt-fr">—</span> fondeadas que cobran</span></div>
-      <div class="tj-card"><span class="tj-card-l">Aprobación por azar</span><span class="tj-card-v" data-draw="mt-azar">—</span><span class="tj-card-s">objetivo <span data-draw="mt-obj">—</span> con drawdown <span data-draw="mt-dd">—</span> · tú <span data-draw="mt-apr2">—</span></span></div>
-      <div class="tj-card"><span class="tj-card-l">Racha actual sin retiro</span><span class="tj-card-v" data-draw="mt-ra">—</span><span class="tj-card-s">evaluaciones · una racha así sale el <span data-draw="mt-ra-p">—</span> de las veces</span></div>
-      <div class="tj-card"><span class="tj-card-l">Racha más larga sin retiro</span><span class="tj-card-v" data-draw="mt-rm">—</span><span class="tj-card-s">evaluaciones · sale el <span data-draw="mt-rm-p">—</span> de las veces</span></div>
-      <div class="tj-card"><span class="tj-card-l">Para un riesgo de ruina del 5%</span><span class="tj-card-v" data-draw="mt-n5c">—</span><span class="tj-card-s">evaluaciones · unos <span data-draw="mt-b5c">—</span></span></div>
-      <div class="tj-card"><span class="tj-card-l">Para un riesgo de ruina del 1%</span><span class="tj-card-v" data-draw="mt-n1">—</span><span class="tj-card-s">evaluaciones · unos <span data-draw="mt-b1">—</span></span></div>
-      <div class="tj-card"><span class="tj-card-l">Días para aprobar</span><span class="tj-card-v" data-draw="mt-da">—</span><span class="tj-card-s">días operados en promedio · <span data-draw="mt-da-n">—</span> aprobadas</span></div>
-      <div class="tj-card"><span class="tj-card-l">De fondeada a retiro</span><span class="tj-card-v" data-draw="mt-dr">—</span><span class="tj-card-s">días de calendario · <span data-draw="mt-dr-op">—</span> días operados</span></div>
-    </div>
-
-    <div class="tj-sim" id="bankroll">
-      <h3 class="tj-h3">¿Cuánto aguanta tu bankroll?</h3>
-      <label class="tj-simrow"><span>Dinero que tienes para evaluaciones (USD)</span><input type="number" class="tj-num" min="0" step="10" inputmode="decimal" placeholder="Ej. 1000" data-bank aria-label="Bankroll para evaluaciones, en dólares"></label>
-      <div class="tj-cards">
-        <div class="tj-card"><span class="tj-card-l">Evaluaciones que puedes pagar</span><span class="tj-card-v" data-draw="bk-n">—</span><span class="tj-card-s">con tu costo medio de <span data-draw="bk-c">—</span></span></div>
-        <div class="tj-card"><span class="tj-card-l">Riesgo de no cobrar ninguna</span><span class="tj-card-v" data-draw="bk-r">—</span><span class="tj-card-s">si se gasta todo antes del primer retiro</span></div>
+      <div class="card" id="kpis">
+        <div class="card-h"><h2 class="tj-h2">Trading</h2><span class="tj-note">según los filtros</span></div>
+        <div class="kv-list">
+          <div class="kv"><span>P&amp;L neto</span><b data-draw="k-pnl">—</b></div>
+          <div class="kv"><span>Winrate</span><b><span data-draw="k-wr">—</span><small><span data-draw="k-w">—</span> ganadoras · <span data-draw="k-l">—</span> perdedoras</small></b></div>
+          <div class="kv"><span>Profit factor</span><b data-draw="k-pf">—</b></div>
+          <div class="kv"><span>Ganancia media</span><b class="tj-pos" data-draw="k-avgw">—</b></div>
+          <div class="kv"><span>Pérdida media</span><b class="tj-neg" data-draw="k-avgl">—</b></div>
+          <div class="kv"><span>Días operados</span><b><span data-draw="k-dias">—</span><small><span data-draw="k-ppd">—</span> posiciones por día</small></b></div>
+          <div class="kv"><span>Mejor día</span><b><span class="tj-pos" data-draw="k-best">—</span><small data-draw="k-bestd">—</small></b></div>
+          <div class="kv"><span>Peor día</span><b><span class="tj-neg" data-draw="k-worst">—</span><small data-draw="k-worstd">—</small></b></div>
+        </div>
+        <p class="tj-note">Cada posición junta sus cierres parciales: una entrada con varias salidas cuenta una sola vez.</p>
       </div>
     </div>
 
-    <div class="tj-sec" id="ruina-curva">
-      <h3 class="tj-h3">Probabilidad de no cobrar nada en N evaluaciones seguidas</h3>
-      <div class="tj-chart tj-chart-sm" data-draw="ruina"></div>
-      <p class="tj-note">La línea punteada es el 5%. El punto marca tu racha actual y, si escribes tu bankroll, cuántas evaluaciones te alcanzan.</p>
+    <div class="card" id="calendario">
+      <div class="card-h">
+        <h2 class="tj-h2">Calendario</h2>
+        <div class="tj-calnav">
+          <button type="button" data-mes="-1" aria-label="Mes anterior">‹</button>
+          <span class="tj-calmonth" data-draw="mes-label">—</span>
+          <button type="button" data-mes="1" aria-label="Mes siguiente">›</button>
+        </div>
+      </div>
+      <p class="tj-note">Toca un día para ver sus posiciones. La última columna es el total de la semana. <span class="tj-dotkey"></span>hubo posiciones fuera de tu ventana de <span data-draw="ventana">—</span>.</p>
+      <div class="tj-calhead"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div><div>Semana</div></div>
+      <div class="tj-calgrid" data-draw="cal"></div>
+      <div class="tj-detail" id="detalle-dia" hidden>
+        <div class="tj-detail-top">
+          <h3 class="tj-h2" data-draw="det-title">—</h3>
+          <button type="button" data-cerrar>Cerrar ✕</button>
+        </div>
+        <p class="tj-note" data-draw="det-sub">—</p>
+        <div class="tj-tablewrap">
+          <table class="tj-table">
+            <thead><tr><th>Hora NY</th><th>Cuenta</th><th>Dirección</th><th class="tj-r">Contratos</th><th class="tj-r">Entrada</th><th class="tj-r">Salida</th><th class="tj-r">P&amp;L</th><th class="tj-r">Duración</th><th>Franja</th><th>Horario</th><th>Reglas</th></tr></thead>
+            <tbody data-draw="det-rows"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="tj-sec" id="fondeadas">
-    <details class="tj-fold">
-    <summary><h2 class="tj-h2">Fondeadas: qué las frenó antes del retiro</h2><span class="tj-fold-hint tj-hint-open">Toca para ver</span><span class="tj-fold-hint tj-hint-close">Toca para ocultar</span></summary>
-    <div class="tj-fold-body">
-    <p class="tj-lead">De <b data-draw="f-tot">—</b> fondeadas, <b data-draw="f-cob">—</b> cobraron. De las demás, <b data-draw="f-cum">—</b> cumplían para retirar y no retiraste, <b data-draw="f-con">—</b> se frenaron por la consistencia, <b data-draw="f-dia">—</b> por los días mínimos y <b data-draw="f-gan">—</b> no llegaron a la ganancia mínima.</p>
-    <p class="tj-note">Se revisa cada día operado de la cuenta con las reglas de su firma de la pestaña Cuentas: días mínimos, ganancia mínima del ciclo y consistencia máxima (mejor día ÷ ganancia). "Ganancia máxima" es el mejor cierre de día que tuvo la cuenta.</p>
-    <div class="tj-tablewrap">
-      <table class="tj-table">
-        <thead><tr><th>Cuenta</th><th>Inicio</th><th class="tj-r">Días</th><th class="tj-r">Ganancia máxima</th><th>Qué la frenó</th></tr></thead>
-        <tbody data-draw="fond-rows"></tbody>
-      </table>
-    </div>
-    </div>
-    </details>
-  </section>
-
-  <section class="tj-sec" id="kpis">
-    <h2 class="tj-h2">Trading</h2>
-    <p class="tj-note">Cada posición junta sus cierres parciales: una entrada con varias salidas cuenta una sola vez.</p>
-    <div class="tj-cards">
-      <div class="tj-card"><span class="tj-card-l">P&amp;L neto</span><span class="tj-card-v" data-draw="k-pnl">—</span><span class="tj-card-s">después de comisiones</span></div>
-      <div class="tj-card"><span class="tj-card-l">Winrate</span><span class="tj-card-v" data-draw="k-wr">—</span><span class="tj-card-s"><span data-draw="k-w">—</span> ganadoras · <span data-draw="k-l">—</span> perdedoras</span></div>
-      <div class="tj-card"><span class="tj-card-l">Profit factor</span><span class="tj-card-v" data-draw="k-pf">—</span><span class="tj-card-s">ganancias ÷ pérdidas</span></div>
-      <div class="tj-card"><span class="tj-card-l">Ganancia media</span><span class="tj-card-v tj-pos" data-draw="k-avgw">—</span><span class="tj-card-s">por posición ganadora</span></div>
-      <div class="tj-card"><span class="tj-card-l">Pérdida media</span><span class="tj-card-v tj-neg" data-draw="k-avgl">—</span><span class="tj-card-s">por posición perdedora</span></div>
-      <div class="tj-card"><span class="tj-card-l">Días operados</span><span class="tj-card-v" data-draw="k-dias">—</span><span class="tj-card-s"><span data-draw="k-ppd">—</span> posiciones por día</span></div>
-      <div class="tj-card"><span class="tj-card-l">Mejor día</span><span class="tj-card-v tj-pos" data-draw="k-best">—</span><span class="tj-card-s" data-draw="k-bestd">—</span></div>
-      <div class="tj-card"><span class="tj-card-l">Peor día</span><span class="tj-card-v tj-neg" data-draw="k-worst">—</span><span class="tj-card-s" data-draw="k-worstd">—</span></div>
+  <!-- 2 · Evaluación vs fondeada -->
+  <section class="panel" id="p-fases" role="tabpanel" aria-labelledby="tab-fases" hidden>
+    <div class="card">
+      <div class="card-h"><h2 class="tj-h2">Evaluación vs fondeada</h2><span class="tj-note">Las dos fases con la firma elegida; no siguen el botón Evaluaciones/Fondeadas ni la cuenta.</span></div>
+      <p class="tj-lead" data-draw="fases-lead">—</p>
+      <div class="cmp" data-draw="fases"></div>
+      <p class="tj-note">El punto azul marca la fase con mejor número en cada fila.</p>
     </div>
 
-    <div class="tj-sec" id="moda">
-      <h3 class="tj-h3">Moda de tus trades</h3>
-      <p class="tj-note">Lo que más se repite en tus posiciones, como lo mide Víctor: el resultado más frecuente, tus rachas y cuántas pérdidas medias caben hasta el objetivo y hasta el drawdown de la evaluación. Sigue los filtros de arriba.</p>
+    <div class="card">
+      <div class="card-h">
+        <h2 class="tj-h2">P&amp;L por franja y fase</h2>
+        <div class="tj-legend"><span><i class="tj-sw" data-swc="0"></i>Evaluaciones</span><span><i class="tj-sw" data-swc="1"></i>Fondeadas</span></div>
+      </div>
+      <div data-draw="franjas-fase"></div>
+      <p class="tj-note">Según la hora de entrada en Nueva York. Las barras salen a la derecha cuando la franja gana y a la izquierda cuando pierde. Tu ventana es <span data-draw="ventana">—</span>.</p>
+    </div>
+
+    <div class="card" id="moda">
+      <div class="card-h"><h2 class="tj-h2">Moda de tus trades</h2><span class="tj-note">sigue los filtros</span></div>
+      <p class="tj-note">Lo que más se repite en tus posiciones, como lo mide Víctor: el resultado más frecuente, tus rachas y cuántas pérdidas medias caben hasta el objetivo y hasta el drawdown de la evaluación.</p>
       <div class="tj-cards">
         <div class="tj-card"><span class="tj-card-l">Resultado más frecuente</span><span class="tj-card-v tj-sm"><span data-draw="md-desde">—</span> a <span data-draw="md-hasta">—</span></span><span class="tj-card-s"><span data-draw="md-n">—</span> posiciones · <span data-draw="md-pct">—</span></span></div>
         <div class="tj-card"><span class="tj-card-l">Racha perdedora más frecuente</span><span class="tj-card-v" data-draw="md-rpf">—</span><span class="tj-card-s">la más larga: <span data-draw="md-rpm">—</span></span></div>
@@ -303,85 +401,164 @@ button,input,select{font:inherit;color:inherit}
         <div class="tj-card"><span class="tj-card-l">Pérdidas medias hasta el objetivo</span><span class="tj-card-v" data-draw="md-uo">—</span><span class="tj-card-s">objetivo <span data-draw="md-obj">—</span> ÷ pérdida media <span data-draw="md-pm">—</span></span></div>
         <div class="tj-card"><span class="tj-card-l">Pérdidas medias hasta el drawdown</span><span class="tj-card-v" data-draw="md-ud">—</span><span class="tj-card-s">drawdown <span data-draw="md-dd">—</span></span></div>
       </div>
-      <div class="tj-sec" id="moda-histograma">
-        <h3 class="tj-h3">Cuántas posiciones caen en cada tramo de P&amp;L</h3>
-        <div class="tj-chart tj-chart-sm" data-draw="hist"></div>
-        <p class="tj-note">La barra de color es la moda, el resultado que más se repite.</p>
-      </div>
+      <h3 class="tj-h3">Cuántas posiciones caen en cada tramo de P&amp;L</h3>
+      <div class="tj-chart tj-chart-sm" data-draw="hist"></div>
+      <p class="tj-note">La barra de color es la moda, el resultado que más se repite.</p>
     </div>
   </section>
 
-  <section class="tj-sec" id="curva">
-    <div class="tj-sechead">
-      <h2 class="tj-h2">Curva de P&amp;L de trading</h2>
-      <div class="tj-seg" role="group" aria-label="Agrupar por">
-        <button type="button" data-gran="dia">Día</button>
-        <button type="button" data-gran="semana">Semana</button>
-        <button type="button" data-gran="mes">Mes</button>
-        <button type="button" data-gran="ano">Año</button>
-      </div>
+  <!-- 3 · Disciplina y horario -->
+  <section class="panel" id="p-disciplina" role="tabpanel" aria-labelledby="tab-disciplina" hidden>
+    <div class="card">
+      <div class="card-h"><h2 class="tj-h2">Tus reglas</h2><span class="tj-note" data-draw="reglas-dia">—</span></div>
+      <div class="rules" data-draw="reglas"></div>
+      <p class="tj-note">El círculo es el último día operado; el porcentaje, los días (o cuentas) que cumplen desde el inicio. Las reglas de trades y pérdidas se cuentan por cuenta y por día. Sigue los filtros.</p>
     </div>
-    <p class="tj-note">P&amp;L acumulado dentro de las cuentas. No es dinero tuyo: lo que ganas o pierdes de verdad está en "Dinero real".</p>
-    <div class="tj-legend" id="curva-leyenda">
-      <span data-serie="Challenge"><i class="tj-sw" data-sw="0"></i>Evaluaciones</span>
-      <span data-serie="Fondeada"><i class="tj-sw" data-sw="1"></i>Fondeadas</span>
-    </div>
-    <div class="tj-chart" data-draw="equity"></div>
-  </section>
 
-  <section class="tj-sec" id="calendario">
-    <div class="tj-sechead">
-      <h2 class="tj-h2">Calendario</h2>
-      <div class="tj-calnav">
-        <button type="button" data-mes="-1" aria-label="Mes anterior">‹</button>
-        <span class="tj-calmonth" data-draw="mes-label">—</span>
-        <button type="button" data-mes="1" aria-label="Mes siguiente">›</button>
-      </div>
-    </div>
-    <p class="tj-note">Toca un día para ver sus posiciones. La última columna es el total de la semana. <span class="tj-dotkey"></span>hubo posiciones fuera de tu ventana de <span data-draw="ventana">—</span> (hora de Nueva York).</p>
-    <div class="tj-calhead"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div><div>Semana</div></div>
-    <div class="tj-calgrid" data-draw="cal"></div>
-    <div class="tj-detail" id="detalle-dia" hidden>
-      <div class="tj-detail-top">
-        <h3 class="tj-h2" data-draw="det-title">—</h3>
-        <button type="button" data-cerrar>Cerrar ✕</button>
-      </div>
-      <p class="tj-note" data-draw="det-sub">—</p>
-      <div class="tj-tablewrap">
-        <table class="tj-table">
-          <thead><tr><th>Hora NY</th><th>Cuenta</th><th>Dirección</th><th class="tj-r">Contratos</th><th class="tj-r">Entrada</th><th class="tj-r">Salida</th><th class="tj-r">P&amp;L</th><th class="tj-r">Duración</th><th>Franja</th><th>Horario</th></tr></thead>
-          <tbody data-draw="det-rows"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section class="tj-sec" id="horario">
-    <h2 class="tj-h2">Horario (hora de Nueva York)</h2>
-    <p class="tj-note">Tu ventana de ejecución es de <span data-draw="ventana">—</span>. Aquí ves cuánto ganas o pierdes dentro y fuera de ella, y en cada franja según la hora de entrada.</p>
     <div class="tj-cards">
-      <div class="tj-card"><span class="tj-card-l">Dentro de tu ventana</span><span class="tj-card-v" data-draw="h-in">—</span><span class="tj-card-s"><span data-draw="h-in-n">—</span> posiciones</span></div>
-      <div class="tj-card"><span class="tj-card-l">Fuera de tu ventana</span><span class="tj-card-v" data-draw="h-out">—</span><span class="tj-card-s"><span data-draw="h-out-n">—</span> posiciones · <span data-draw="h-out-pct">—</span> del total</span></div>
+      <div class="tj-card"><span class="tj-card-l">Días que cumpliste todo</span><span class="tj-card-v" data-draw="d-pct">—</span><span class="tj-card-s"><span data-draw="d-ok">—</span> de <span data-draw="d-dias">—</span> días operados</span></div>
+      <div class="tj-card"><span class="tj-card-l">Racha actual</span><span class="tj-card-v" data-draw="d-ra">—</span><span class="tj-card-s">días seguidos cumpliendo</span></div>
+      <div class="tj-card"><span class="tj-card-l">Racha más larga</span><span class="tj-card-v" data-draw="d-rm">—</span><span class="tj-card-s">días seguidos cumpliendo</span></div>
+      <div class="tj-card"><span class="tj-card-l">Día medio cumpliendo</span><span class="tj-card-v" data-draw="d-avg-ok">—</span><span class="tj-card-s">P&amp;L promedio de esos días</span></div>
+      <div class="tj-card"><span class="tj-card-l">Día medio rompiendo</span><span class="tj-card-v" data-draw="d-avg-bad">—</span><span class="tj-card-s">P&amp;L promedio de esos días</span></div>
+      <div class="tj-card"><span class="tj-card-l">Posiciones que rompieron una regla</span><span class="tj-card-v" data-draw="d-rot-pnl">—</span><span class="tj-card-s"><span data-draw="d-rot-n">—</span> posiciones · su P&amp;L sumado</span></div>
     </div>
-    <div data-draw="franjas"></div>
+
+    <div class="grid-eq">
+      <div class="card" id="horario">
+        <div class="card-h"><h2 class="tj-h2">Dentro y fuera de tu ventana</h2><span class="tj-note">ventana <span data-draw="ventana">—</span> NY</span></div>
+        <div class="tj-cards k2">
+          <div class="tj-card" style="background:var(--color-ok-bg)"><span class="tj-card-l">Dentro de tu ventana</span><span class="tj-card-v" data-draw="h-in">—</span><span class="tj-card-s"><span data-draw="h-in-n">—</span> posiciones</span></div>
+          <div class="tj-card" style="background:var(--color-bad-bg)"><span class="tj-card-l">Fuera de tu ventana</span><span class="tj-card-v" data-draw="h-out">—</span><span class="tj-card-s"><span data-draw="h-out-n">—</span> posiciones · <span data-draw="h-out-pct">—</span> del total</span></div>
+        </div>
+        <h3 class="tj-h3">P&amp;L por franja</h3>
+        <div data-draw="franjas"></div>
+        <p class="tj-note">Monto y número de posiciones según la hora de entrada.</p>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2 class="tj-h2">Mapa de calor</h2><span class="tj-note">franja × día de la semana</span></div>
+        <div data-draw="heatmap"></div>
+        <p class="tj-note">Verde gana, rojo pierde; más intenso, más monto. Debajo de cada monto va el número de posiciones.</p>
+      </div>
+    </div>
   </section>
 
-  <section class="tj-sec" id="cuentas">
-    <h2 class="tj-h2">Cuentas activas</h2>
-    <p class="tj-note">Challenges en curso o en revisión y cuentas fondeadas vivas.</p>
-    <div class="tj-acc" data-draw="activas"></div>
-    <details class="tj-details">
-      <summary>Historial de todas las cuentas</summary>
+  <!-- 4 · Negocio de cuentas -->
+  <section class="panel" id="p-negocio" role="tabpanel" aria-labelledby="tab-negocio" hidden>
+    <div class="card">
+      <div class="hero">
+        <div>
+          <span class="tj-card-l">Recuperación de la inversión</span>
+          <div class="hero-v" data-draw="rec-v">—</div>
+          <p class="tj-note" data-draw="rec-txt">—</p>
+        </div>
+        <div class="tj-legend" id="caja-leyenda">
+          <span><i class="tj-sw" data-sw="0"></i>Invertido (acumulado)</span>
+          <span><i class="tj-sw" data-sw="1"></i>Retirado (acumulado)</span>
+          <span><i class="tj-sw" data-sw="2"></i>Neto</span>
+        </div>
+      </div>
+      <div class="meter" role="img" data-draw="rec-bar"><i></i></div>
+      <div class="tj-chart" id="caja" data-draw="caja"></div>
+      <p class="tj-note">Dinero real: compras y resets de evaluaciones contra retiros cobrados. Perder una evaluación te cuesta lo que pagaste por ella, no el saldo de la cuenta.</p>
+    </div>
+
+    <div class="card" id="embudo">
+      <h2 class="tj-h2">De evaluación a retiro</h2>
+      <div class="fun" data-draw="embudo-barras"></div>
+      <p class="tj-note">Cuántas evaluaciones pagadas terminan en dinero cobrado y cuánto te cuesta, en promedio, cada retiro. "Para no perder" es el porcentaje de cuentas fondeadas que tiene que llegar a retiro para que lo cobrado cubra lo pagado, con tu tasa de aprobación y tu retiro promedio.</p>
+      <div class="tj-cards">
+        <div class="tj-card"><span class="tj-card-l">Evaluaciones pagadas</span><span class="tj-card-v" data-draw="e-pag">—</span><span class="tj-card-s">compras y resets · <span data-draw="e-cmed">—</span> c/u</span></div>
+        <div class="tj-card"><span class="tj-card-l">Aprobadas</span><span class="tj-card-v" data-draw="e-apr">—</span><span class="tj-card-s">+ <span data-draw="e-rev">—</span> en revisión · <span data-draw="e-apr-pct">—</span> de las pagadas</span></div>
+        <div class="tj-card"><span class="tj-card-l">Retiros cobrados</span><span class="tj-card-v" data-draw="e-ret">—</span><span class="tj-card-s">de <span data-draw="e-fond">—</span> fondeadas · <span data-draw="e-rmed">—</span> c/u</span></div>
+        <div class="tj-card"><span class="tj-card-l">Evaluación → retiro</span><span class="tj-card-v" data-draw="e-conv">—</span><span class="tj-card-s">de cada evaluación pagada (Víctor: ~10%)</span></div>
+        <div class="tj-card"><span class="tj-card-l">Costo por retiro</span><span class="tj-card-v" data-draw="e-cpr">—</span><span class="tj-card-s">invertido ÷ retiros cobrados</span></div>
+        <div class="tj-card"><span class="tj-card-l">Fondeada → retiro</span><span class="tj-card-v" data-draw="e-fconv">—</span><span class="tj-card-s">fondeadas que llegaron a cobrar</span></div>
+        <div class="tj-card"><span class="tj-card-l">Para no perder</span><span class="tj-card-v" data-draw="e-be">—</span><span class="tj-card-s">de las fondeadas debe llegar a retiro</span></div>
+        <div class="tj-card"><span class="tj-card-l">Ganancia esperada</span><span class="tj-card-v" data-draw="e-ev">—</span><span class="tj-card-s">por cada evaluación que compras</span></div>
+      </div>
+      <div class="tj-sim" id="simulador">
+        <h3 class="tj-h3">¿Y si más fondeadas llegan a retiro?</h3>
+        <label class="tj-simrow"><span>Fondeadas que llegan a retiro</span><input type="range" min="0" max="100" step="1" value="0" data-sim aria-label="Porcentaje de fondeadas que llegan a retiro"><b data-draw="sim-pct">—</b></label>
+        <div class="tj-cards">
+          <div class="tj-card"><span class="tj-card-l">Ganancia esperada por evaluación</span><span class="tj-card-v" data-draw="sim-ev">—</span><span class="tj-card-s">aprobación × fondeada→retiro × retiro medio − costo medio</span></div>
+          <div class="tj-card"><span class="tj-card-l">Por cada 10 evaluaciones</span><span class="tj-card-v" data-draw="sim-ev10">—</span><span class="tj-card-s">lo que esperas ganar o perder</span></div>
+        </div>
+        <p class="tj-note">Usa tu aprobación de <b data-draw="sim-p">—</b>, tu costo medio de <b data-draw="sim-c">—</b> y tu retiro medio de <b data-draw="sim-r">—</b>. Hoy llegan a retiro <b data-draw="sim-hoy">—</b> de tus fondeadas; desde <b data-draw="sim-be">—</b> empiezas a ganar.</p>
+        <button type="button" class="tj-link" data-sim-reset>Volver a tu tasa actual</button>
+      </div>
+    </div>
+
+    <div class="card" id="cuentas">
+      <div class="card-h"><h2 class="tj-h2">Cuentas activas</h2><span class="tj-note">challenges en curso o en revisión y fondeadas vivas</span></div>
+      <div class="tj-acc" data-draw="activas"></div>
+      <details class="tj-fold">
+        <summary><h3 class="tj-h3">Historial de todas las cuentas</h3><span class="tj-fold-hint tj-hint-open">Ver</span><span class="tj-fold-hint tj-hint-close">Ocultar</span></summary>
+        <div class="tj-fold-body">
+          <div class="tj-tablewrap">
+            <table class="tj-table">
+              <thead><tr><th>Cuenta</th><th>Etapa</th><th>Fase</th><th>Inicio</th><th class="tj-r">Saldo actual</th><th class="tj-r">Resultado</th></tr></thead>
+              <tbody data-draw="hist-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card" id="matematicas">
+      <h2 class="tj-h2">Matemáticas del fondeo</h2>
+      <p class="tj-lead">Cada evaluación que pagas tiene <b data-draw="mt-p">—</b> de probabilidad de terminar en retiro. Para que el riesgo de quedarte sin bankroll antes de cobrar baje al 5%, necesitas poder pagar <b data-draw="mt-n5">—</b> evaluaciones seguidas (unos <b data-draw="mt-b5">—</b>).</p>
+      <p class="tj-note">Fórmulas del video de Víctor: probabilidad de retiro = aprobación × fondeadas que llegan a retiro; riesgo de ruina = (1 − esa probabilidad) elevado al número de evaluaciones que puedes pagar. Son estimaciones con tus propios números, no predicciones: con pocas cuentas todavía cambian mucho.</p>
+      <div class="tj-cards">
+        <div class="tj-card"><span class="tj-card-l">Una evaluación termina en retiro</span><span class="tj-card-v" data-draw="mt-p2">—</span><span class="tj-card-s"><span data-draw="mt-apr">—</span> aprobación × <span data-draw="mt-fr">—</span> fondeadas que cobran</span></div>
+        <div class="tj-card"><span class="tj-card-l">Aprobación por azar</span><span class="tj-card-v" data-draw="mt-azar">—</span><span class="tj-card-s">objetivo <span data-draw="mt-obj">—</span> con drawdown <span data-draw="mt-dd">—</span> · tú <span data-draw="mt-apr2">—</span></span></div>
+        <div class="tj-card"><span class="tj-card-l">Racha actual sin retiro</span><span class="tj-card-v" data-draw="mt-ra">—</span><span class="tj-card-s">evaluaciones · una racha así sale el <span data-draw="mt-ra-p">—</span> de las veces</span></div>
+        <div class="tj-card"><span class="tj-card-l">Racha más larga sin retiro</span><span class="tj-card-v" data-draw="mt-rm">—</span><span class="tj-card-s">evaluaciones · sale el <span data-draw="mt-rm-p">—</span> de las veces</span></div>
+        <div class="tj-card"><span class="tj-card-l">Para un riesgo de ruina del 5%</span><span class="tj-card-v" data-draw="mt-n5c">—</span><span class="tj-card-s">evaluaciones · unos <span data-draw="mt-b5c">—</span></span></div>
+        <div class="tj-card"><span class="tj-card-l">Para un riesgo de ruina del 1%</span><span class="tj-card-v" data-draw="mt-n1">—</span><span class="tj-card-s">evaluaciones · unos <span data-draw="mt-b1">—</span></span></div>
+        <div class="tj-card"><span class="tj-card-l">Días para aprobar</span><span class="tj-card-v" data-draw="mt-da">—</span><span class="tj-card-s">días operados en promedio · <span data-draw="mt-da-n">—</span> aprobadas</span></div>
+        <div class="tj-card"><span class="tj-card-l">De fondeada a retiro</span><span class="tj-card-v" data-draw="mt-dr">—</span><span class="tj-card-s">días de calendario · <span data-draw="mt-dr-op">—</span> días operados</span></div>
+      </div>
+      <div class="tj-sim" id="bankroll">
+        <h3 class="tj-h3">¿Cuánto aguanta tu bankroll?</h3>
+        <label class="tj-simrow"><span>Dinero que tienes para evaluaciones (USD)</span><input type="number" class="tj-num" min="0" step="10" inputmode="decimal" placeholder="Ej. 1000" data-bank aria-label="Bankroll para evaluaciones, en dólares"></label>
+        <div class="tj-cards">
+          <div class="tj-card"><span class="tj-card-l">Evaluaciones que puedes pagar</span><span class="tj-card-v" data-draw="bk-n">—</span><span class="tj-card-s">con tu costo medio de <span data-draw="bk-c">—</span></span></div>
+          <div class="tj-card"><span class="tj-card-l">Riesgo de no cobrar ninguna</span><span class="tj-card-v" data-draw="bk-r">—</span><span class="tj-card-s">si se gasta todo antes del primer retiro</span></div>
+        </div>
+      </div>
+      <h3 class="tj-h3">Probabilidad de no cobrar nada en N evaluaciones seguidas</h3>
+      <div class="tj-chart tj-chart-sm" data-draw="ruina"></div>
+      <p class="tj-note">La línea punteada es el 5%. El punto marca tu racha actual y, si escribes tu bankroll, cuántas evaluaciones te alcanzan.</p>
+    </div>
+
+    <div class="card" id="firmas">
+      <div class="card-h"><h2 class="tj-h2">Por firma</h2><span class="tj-note">todas las firmas, sin filtro</span></div>
       <div class="tj-tablewrap">
         <table class="tj-table">
-          <thead><tr><th>Cuenta</th><th>Etapa</th><th>Fase</th><th>Inicio</th><th class="tj-r">Saldo actual</th><th class="tj-r">Resultado</th></tr></thead>
-          <tbody data-draw="hist-rows"></tbody>
+          <thead><tr><th>Firma y plan</th><th class="tj-r">Pagadas</th><th class="tj-r">Aprobadas</th><th class="tj-r">Fondeadas</th><th class="tj-r">Retiros</th><th class="tj-r">Invertido</th><th class="tj-r">Retirado</th><th class="tj-r">Neto</th><th class="tj-r">ROI</th></tr></thead>
+          <tbody data-draw="firmas-rows"></tbody>
         </table>
       </div>
-    </details>
+    </div>
+
+    <div class="card" id="fondeadas">
+      <details class="tj-fold">
+        <summary><h2 class="tj-h2">Fondeadas: qué las frenó antes del retiro</h2><span class="tj-fold-hint tj-hint-open">Ver</span><span class="tj-fold-hint tj-hint-close">Ocultar</span></summary>
+        <div class="tj-fold-body">
+          <p class="tj-lead">De <b data-draw="f-tot">—</b> fondeadas, <b data-draw="f-cob">—</b> cobraron. De las demás, <b data-draw="f-cum">—</b> cumplían para retirar y no retiraste, <b data-draw="f-con">—</b> se frenaron por la consistencia, <b data-draw="f-dia">—</b> por los días mínimos y <b data-draw="f-gan">—</b> no llegaron a la ganancia mínima.</p>
+          <p class="tj-note">Se revisa cada día operado de la cuenta con las reglas de su firma de la pestaña Cuentas: días mínimos, ganancia mínima del ciclo y consistencia máxima (mejor día ÷ ganancia). "Ganancia máxima" es el mejor cierre de día que tuvo la cuenta.</p>
+          <div class="tj-tablewrap">
+            <table class="tj-table">
+              <thead><tr><th>Cuenta</th><th>Inicio</th><th class="tj-r">Días</th><th class="tj-r">Ganancia máxima</th><th>Qué la frenó</th></tr></thead>
+              <tbody data-draw="fond-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </div>
   </section>
 </div>
-
 </div>
 
 <script>
@@ -397,7 +574,7 @@ window.dash = (() => {
   const calcs = new Map(), draws = new Map(), handlers = [];
   let memo = new Map(), status = 'loading', P = {}, raf = 0;
   const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
-  const colors = dark ? ['#6aa8f0', '#e8906f', '#62c995', '#b48ee8'] : ['#2f6fc4', '#c8643f', '#2e8a5b', '#7d55c7'];
+  const colors = dark ? ['#58a6ff', '#f0883e', '#3fb950', '#a371f7'] : ['#2563eb', '#ea6a1f', '#16a34a', '#7c3aed'];
   // Igual que el diario original: montos ($1,234.50), números y porcentajes de texto pasan a número.
   const conv = (s) => {
     if (typeof s !== 'string') return s;
@@ -678,6 +855,7 @@ dash.calc('embudo', {
       en_revision: revision,
       tasa_aprobacion: r1(tasaAprob * 100),
       fondeadas: fondeadas.length,
+      con_retiro: conRetiro,
       retiros: retiros.length,
       retiro_medio: r2(retiroMedio),
       eval_a_retiro: pagos.length ? r1(retiros.length / pagos.length * 100) : null,
@@ -1348,7 +1526,7 @@ dash.draw('hist', (el) => {
   const tmp = svg.append('g').call(yAxis);
   const ml = Math.ceil(d3.max(tmp.selectAll('text').nodes(), (nd) => nd.getComputedTextLength()) || 20) + 12;
   tmp.remove();
-  const mg = {l: ml, r: 12, t: 10, b: 30};
+  const mg = {l: ml, r: 24, t: 10, b: 30};
   const x = d3.scaleLinear().domain([bins[0].desde, bins[bins.length - 1].hasta]).range([mg.l, W - mg.r]);
   y.range([H - mg.b, mg.t]);
   svg.append('g').attr('transform', `translate(${mg.l},0)`).call(yAxis.tickSize(-(W - mg.l - mg.r)))
@@ -1465,6 +1643,12 @@ dash.draw('det-rows', (tb) => {
     td(x.franja);
     const c = td('');
     const tag = document.createElement('span'); tag.className = 'tj-tag ' + (x.fuera ? 'tj-tag-warn' : 'tj-tag-ok'); tag.textContent = x.fuera ? 'Fuera' : 'Dentro'; c.append(tag);
+    const dis = TJ.row0('disciplina');
+    const rs = dis && dis._por_id ? (dis._por_id.get(x.id) || []).filter((r) => r !== 'rv') : [];
+    const c2 = td('');
+    const NOMBRE = {r3: 'Más de 3', r2: 'Tras 2 pérdidas'};
+    if (!rs.length) { const ok = document.createElement('span'); ok.className = 'tj-tag tj-tag-ok'; ok.textContent = 'Cumple'; c2.append(ok); }
+    rs.forEach((r, i) => { const b = document.createElement('span'); b.className = 'tj-tag tj-tag-bad'; b.textContent = NOMBRE[r] || r; if (i) b.style.marginLeft = '4px'; c2.append(b); });
     tb.append(tr);
   });
 });
@@ -1484,10 +1668,17 @@ dash.draw('activas', (el) => {
     const card = document.createElement('div'); card.className = 'tj-card';
     const top = document.createElement('div'); top.className = 'tj-row';
     const nm = document.createElement('b'); nm.textContent = String(r['Cuenta']); top.append(nm);
-    const tag = document.createElement('span'); tag.className = 'tj-tag'; tag.textContent = String(r['Fase']); top.append(tag);
+    const tag = document.createElement('span'); tag.className = 'tj-tag ' + ({'Evaluación': 'tj-tag-acc', 'En revisión': 'tj-tag-warn', 'Fondeada': 'tj-tag-ok'}[r['Fase']] || ''); tag.textContent = String(r['Fase']); top.append(tag);
     card.append(top);
     const ini = TJ.num(r['Saldo inicial']), act = TJ.num(r['Saldo actual']), gan = act - ini;
     const big = document.createElement('span'); big.className = 'tj-card-v'; big.textContent = TJ.money(act); card.append(big);
+    const barra = (l, v, max, color) => {
+      if (!(max > 0)) return;
+      const share = Math.max(0, Math.min(1, v / max));
+      const lab = document.createElement('div'); lab.className = 'tj-bl';
+      const a = document.createElement('span'); a.textContent = l; const b = document.createElement('span'); b.textContent = d3.format('.0%')(share); lab.append(a, b); card.append(lab);
+      const bar = document.createElement('div'); bar.className = 'tj-bar'; const i = document.createElement('i'); i.style.width = (share * 100) + '%'; if (color) i.style.background = color; bar.append(i); card.append(bar);
+    };
     const row = (l, v, cls) => { const d = document.createElement('div'); d.className = 'tj-row'; const a = document.createElement('span'); a.textContent = l; const b = document.createElement('span'); b.textContent = v; if (cls) b.className = cls; d.append(a, b); card.append(d); };
     row('Ganancia', TJ.smoney(gan), gan >= 0 ? 'tj-pos' : 'tj-neg');
     if (r['Etapa'] === 'Challenge') {
@@ -1515,6 +1706,14 @@ dash.draw('activas', (el) => {
         card.lastChild.title = note;
       }
       if (r['Retiro']) row('Retiro', String(r['Retiro']).replace(/^Faltan 1 días$/, 'Falta 1 día'));
+      const gmin = TJ.num(r['Ganancia mín ciclo']), dmin = TJ.num(r['Días mínimos']);
+      if (gmin) barra('Ganancia del ciclo: ' + TJ.money(Math.max(0, TJ.num(r['Ganancia del ciclo']))) + ' de ' + TJ.money(gmin) + ' mínimos', TJ.num(r['Ganancia del ciclo']), gmin, 'var(--color-accent)');
+      if (dmin) barra('Días operados: ' + TJ.num(r['Días operados en el ciclo']) + ' de ' + dmin, TJ.num(r['Días operados en el ciclo']), dmin, 'var(--color-accent)');
+    }
+    const mll = TJ.num(r['MLL']);
+    if (mll && r['Colchón'] !== '' && r['Colchón'] != null) {
+      const col = TJ.num(r['Colchón']);
+      barra('Colchón: ' + TJ.money(col) + ' de ' + TJ.money(mll), col, mll, col / mll < 0.3 ? 'var(--color-bad)' : col / mll < 0.6 ? 'var(--color-warn)' : 'var(--color-ok)');
     }
     el.append(card);
   });
@@ -1567,7 +1766,423 @@ dash.draw('franjas', (el) => {
 });
 
 </script>
+<script>
+// Rediseño: pestañas, comparación por fase, disciplina, mapa de calor, embudo, recuperación y firmas.
 
+// Pestañas (se recuerdan en este navegador y en la dirección: #control, #fases, #disciplina, #negocio)
+(() => {
+  const TABS = ['control', 'fases', 'disciplina', 'negocio'];
+  const KEY = 'diario.pestana';
+  const btns = Array.from(document.querySelectorAll('.tabs [data-tab]'));
+  const pick = () => {
+    const h = location.hash.slice(1);
+    if (TABS.includes(h)) return h;
+    let s = null;
+    try { s = localStorage.getItem(KEY); } catch (e) {}
+    return TABS.includes(s) ? s : 'control';
+  };
+  function show(t, focus) {
+    btns.forEach((b) => {
+      const on = b.dataset.tab === t;
+      b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus({preventScroll: true});
+    });
+    TABS.forEach((x) => { const p = document.getElementById('p-' + x); if (p) p.hidden = x !== t; });
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+    try { if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t); } catch (e) {}
+    dash.setParams({tab: t});
+  }
+  btns.forEach((b, i) => {
+    b.addEventListener('click', () => show(b.dataset.tab));
+    b.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const k = (i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+      show(btns[k].dataset.tab, true);
+    });
+  });
+  // En pantallas angostas, la pestaña elegida queda a la vista en la barra.
+  let alineada = null;
+  dash.onData(() => {
+    const t = (dash.params() || {}).tab;
+    const b = btns.find((x) => x.dataset.tab === t);
+    if (!b || alineada === t) return;
+    const bar = b.parentElement;
+    if (!bar.clientWidth) return;
+    bar.scrollLeft = bar.scrollWidth > bar.clientWidth ? Math.max(0, b.offsetLeft - bar.offsetLeft - 24) : 0;
+    alineada = t;
+  });
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h)) show(h); });
+  document.querySelectorAll('[data-swc]').forEach((s) => { s.style.background = dash.colors[Number(s.dataset.swc)] || dash.colors[0]; });
+  show(pick());
+})();
+
+const NUEVO = (() => {
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const n = (x) => (typeof x === 'number' && isFinite(x) ? x : 0);
+  const r1 = (x) => Math.round(x * 10) / 10;
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const m0 = (v) => (v < 0 ? '-$' : '$') + d3.format(',.0f')(Math.abs(v));
+  const sm0 = (v) => (v > 0 ? '+$' : v < 0 ? '-$' : '$') + d3.format(',.0f')(Math.abs(v));
+  const svgIc = (paths) => { const ns = 'http://www.w3.org/2000/svg'; const s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true'); paths.forEach((d) => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); s.append(p); }); return s; };
+  const ICON = {ok: ['M5 12.5l4.5 4.5L19 7.5'], bad: ['M6 6l12 12', 'M18 6L6 18'], na: ['M6 12h12']};
+  return {el, n, r1, r2, m0, sm0, svgIc, ICON};
+})();
+
+// ——— Evaluación vs fondeada ———
+dash.calc('fases', {
+  inputs: ['posiciones', 'cuentas', 'movs'],
+  fn: (posiciones, cuentas, movs) => {
+    const p = dash.params() || {};
+    const {n, r1, r2} = NUEVO;
+    const base = (posiciones || []).filter((x) => !p.firma || x.firma === p.firma);
+    const stat = (t) => {
+      if (!t.length) return {posiciones: 0};
+      const g = t.filter((x) => x.pnl > 0), l = t.filter((x) => x.pnl < 0);
+      const sg = d3.sum(g, (x) => x.pnl), sl = -d3.sum(l, (x) => x.pnl);
+      const dias = Array.from(d3.rollup(t, (v) => d3.sum(v, (x) => x.pnl), (x) => x.dia), ([dia, pnl]) => ({dia, pnl}));
+      const pnl = d3.sum(t, (x) => x.pnl);
+      const dentro = t.filter((x) => !x.fuera);
+      return {
+        posiciones: t.length, pnl: r2(pnl), winrate: r1(g.length / t.length * 100),
+        profit_factor: sl ? r2(sg / sl) : null, esperanza: r2(pnl / t.length),
+        ganancia_media: g.length ? r2(sg / g.length) : null, perdida_media: l.length ? r2(-sl / l.length) : null,
+        dias: dias.length, ppd: r1(t.length / dias.length),
+        mejor_dia: r2(d3.max(dias, (d) => d.pnl)), peor_dia: r2(d3.min(dias, (d) => d.pnl)),
+        dentro_pct: r1(dentro.length / t.length * 100), comisiones: r2(d3.sum(t, (x) => x.comision)),
+        duracion: r1(d3.mean(t.filter((x) => x.duracion_min != null), (x) => x.duracion_min) || 0),
+      };
+    };
+    const firmaDe = new Map(cuentas.map((c) => [String(c['Cuenta']), String(c['Firma'] || '')]));
+    const cs = cuentas.filter((c) => c['Cuenta'] && (!p.firma || String(c['Firma'] || '') === p.firma));
+    const ch = cs.filter((c) => c['Etapa'] === 'Challenge');
+    const apr = ch.filter((c) => c['Fase'] === 'Aprobada' || c['Fase'] === 'En revisión');
+    const ev = stat(base.filter((x) => x.etapa === 'Challenge'));
+    ev.cuentas = ch.length; ev.aprobadas = apr.length;
+    ev.ganancia_aprobar = apr.length ? r2(d3.mean(apr, (c) => n(c['Ganancia del ciclo']))) : null;
+    ev.exceso = r2(d3.sum(apr, (c) => n(c['Exceso sobre el objetivo'])));
+    const fd = stat(base.filter((x) => x.etapa === 'Fondeada'));
+    const fc = cs.filter((c) => c['Etapa'] === 'Fondeada');
+    const rets = movs.filter((r) => r['Tipo'] === 'Retiro' && (!p.firma || firmaDe.get(String(r['Cuenta'])) === p.firma));
+    fd.cuentas = fc.length; fd.retiros = rets.length; fd.retirado = r2(d3.sum(rets, (r) => n(r['Ingreso'])));
+    fd.con_retiro = fc.filter((c) => n(c['Retiros hechos']) > 0).length;
+    return [{ev, fd}];
+  },
+});
+
+const FASE_FILAS = [
+  ['Posiciones', 'posiciones', (v) => String(v), null],
+  ['P&L neto', 'pnl', TJ.smoney, 'up', true],
+  ['Winrate', 'winrate', TJ.pct1, 'up'],
+  ['Profit factor', 'profit_factor', (v) => d3.format('.2f')(v), 'up'],
+  ['Esperanza por posición', 'esperanza', TJ.smoney, 'up', true],
+  ['Ganancia media', 'ganancia_media', TJ.money, 'up'],
+  ['Pérdida media', 'perdida_media', TJ.money, 'up'],
+  ['Mejor día', 'mejor_dia', TJ.smoney, null],
+  ['Peor día', 'peor_dia', TJ.smoney, 'up'],
+  ['Días operados', 'dias', (v) => String(v), null],
+  ['Posiciones por día', 'ppd', (v) => d3.format('.1f')(v), null],
+  ['Duración media', 'duracion', (v) => d3.format('.1f')(v) + ' min', null],
+  ['Dentro de tu ventana', 'dentro_pct', TJ.pct1, 'up'],
+  ['Comisiones', 'comisiones', TJ.money, null],
+];
+dash.draw('fases', (box) => {
+  const s = dash.data('fases');
+  if (s.status !== 'ok' || !s.data[0]) { TJ.placeholder(box, 'fases'); return; }
+  const {ev, fd} = s.data[0];
+  const {el} = NUEVO;
+  box.replaceChildren();
+  const tarjeta = (st, otro, nombre, tagCls, sub, extra) => {
+    const c = el('div', 'cmp-c');
+    const h = el('div', 'cmp-h');
+    h.append(el('span', 'tj-tag ' + tagCls, nombre), el('span', '', sub));
+    c.append(h);
+    if (!st.posiciones) { c.append(el('p', 'tj-note', 'Sin posiciones en esta fase.')); }
+    FASE_FILAS.forEach(([lab, k, fmt, dir, sign]) => {
+      if (!st.posiciones) return;
+      const v = st[k];
+      const row = el('div', 'kv');
+      row.append(el('span', '', lab));
+      const b = el('b', '', v == null ? '—' : fmt(v));
+      if (sign && v) b.classList.add(v > 0 ? 'tj-pos' : 'tj-neg');
+      if (dir && v != null && otro.posiciones && otro[k] != null && v > otro[k]) b.classList.add('tj-best');
+      row.append(b);
+      c.append(row);
+    });
+    extra.forEach(([lab, val, cls]) => { const row = el('div', 'kv'); row.append(el('span', '', lab)); const b = el('b', cls || '', val); row.append(b); c.append(row); });
+    return c;
+  };
+  box.append(
+    tarjeta(ev, fd, 'Evaluaciones', 'tj-tag-acc', 'meta: el objetivo del challenge', [
+      ['Aprobadas', ev.aprobadas + ' de ' + ev.cuentas + ' cuentas'],
+      ['Ganancia media al aprobar', ev.ganancia_aprobar == null ? '—' : TJ.money(ev.ganancia_aprobar)],
+      ['Ganado por encima del objetivo', TJ.money(ev.exceso), 'tj-warn'],
+    ]),
+    tarjeta(fd, ev, 'Fondeadas', 'tj-tag-warn', 'meta: el retiro', [
+      ['Cuentas fondeadas', fd.con_retiro + ' de ' + fd.cuentas + ' cobraron'],
+      ['Retiros cobrados', fd.retiros + ' · ' + TJ.money(fd.retirado), fd.retirado > 0 ? 'tj-pos' : ''],
+    ]),
+  );
+});
+dash.draw('fases-lead', (p) => {
+  const s = dash.data('fases');
+  if (s.status !== 'ok' || !s.data[0]) { p.textContent = '—'; return; }
+  const {ev, fd} = s.data[0];
+  p.replaceChildren();
+  const b = (txt, cls) => { const x = document.createElement('b'); x.textContent = txt; if (cls) x.className = cls; return x; };
+  const sg = (v) => (v > 0 ? 'tj-pos' : v < 0 ? 'tj-neg' : '');
+  if (!ev.posiciones || !fd.posiciones) { p.textContent = 'Hace falta tener posiciones en las dos fases para compararlas.'; return; }
+  const dwr = NUEVO.r1(fd.winrate - ev.winrate);
+  p.append('En fondeadas tu winrate ', dwr < 0 ? 'baja ' : 'sube ', b(Math.abs(dwr).toFixed(1) + ' puntos'), ' (', b(TJ.pct1(ev.winrate)), ' → ', b(TJ.pct1(fd.winrate)), ') y cada posición deja en promedio ', b(TJ.smoney(fd.esperanza), sg(fd.esperanza)), ' contra ', b(TJ.smoney(ev.esperanza), sg(ev.esperanza)), ' en evaluaciones.');
+  if (ev.profit_factor != null && fd.profit_factor != null) p.append(' Profit factor: ', b(d3.format('.2f')(ev.profit_factor)), ' → ', b(d3.format('.2f')(fd.profit_factor), fd.profit_factor >= 1 ? 'tj-pos' : 'tj-neg'), '.');
+});
+
+// P&L por franja de cada fase (barras divergentes)
+dash.draw('franjas-fase', (box) => {
+  const s = dash.data('posiciones');
+  if (s.status !== 'ok' || !Array.isArray(s.data)) { TJ.placeholder(box, 'posiciones'); return; }
+  const p = TJ.params();
+  const t = s.data.filter((x) => !p.firma || x.firma === p.firma);
+  box.replaceChildren();
+  if (!t.length) { TJ.note(box, 'Sin posiciones con esta firma.'); return; }
+  const {el} = NUEVO;
+  const F = ['Antes 9:30', '9:30–10:00', '10:00–11:00', '11:00–12:00', 'Después 12:00'];
+  const series = [['Challenge', dash.colors[0]], ['Fondeada', dash.colors[1]]];
+  const agg = F.map((f) => series.map(([et]) => { const g = t.filter((x) => x.franja === f && x.etapa === et); return {pnl: d3.sum(g, (x) => x.pnl), n: g.length}; }));
+  const mx = d3.max(agg.flat(), (a) => Math.abs(a.pnl)) || 1;
+  const vf = TJ.franjaDe(TJ.VENTANA_MIN[0]);
+  const grid = el('div', 'dv');
+  F.forEach((f, i) => {
+    series.forEach(([et, color], j) => {
+      const a = agg[i][j];
+      const pad = j ? '1px 0 10px' : '2px 0 1px';
+      const lab = el('span', f === vf ? 'dv-in' : '', j ? '' : f); lab.style.padding = pad; grid.append(lab);
+      const neg = el('div', 'dv-n'), pos = el('div', 'dv-p');
+      neg.style.padding = pad; pos.style.padding = pad;
+      if (a.n) {
+        const bar = el('div', 'dv-b');
+        const w = Math.abs(a.pnl) / mx * 70;
+        const i2 = el('i'); i2.style.width = w + '%'; i2.style.background = color; i2.style.borderRadius = a.pnl < 0 ? '4px 0 0 4px' : '0 4px 4px 0';
+        bar.append(i2, el('em', '', NUEVO.sm0(a.pnl) + ' · ' + a.n));
+        bar.title = (et === 'Challenge' ? 'Evaluaciones' : 'Fondeadas') + ' · ' + f + ': ' + TJ.smoney(a.pnl) + ' en ' + TJ.posTxt(a.n);
+        (a.pnl < 0 ? neg : pos).append(bar);
+      }
+      grid.append(neg, pos);
+    });
+  });
+  box.append(grid);
+});
+
+// ——— Disciplina ———
+dash.calc('disciplina', {
+  inputs: ['posiciones', 'cuentas'],
+  fn: (posiciones, cuentas) => {
+    const p = dash.params() || {};
+    const {n, r1, r2} = NUEVO;
+    const t = (posiciones || []).filter((x) => (!p.firma || x.firma === p.firma) && (!p.etapa || x.etapa === p.etapa) && (!p.cuenta || x.cuenta === p.cuenta))
+      .slice().sort((a, b) => d3.ascending(a.entrada_lima, b.entrada_lima));
+    const porId = new Map();
+    const marca = (x, r) => { if (!porId.has(x.id)) porId.set(x.id, []); porId.get(x.id).push(r); };
+    d3.groups(t, (x) => x.dia + '|' + x.cuenta).forEach(([, g]) => {
+      let seguidas = 0, cortar = false;
+      g.forEach((x, i) => {
+        if (i >= 3) marca(x, 'r3');
+        if (cortar) marca(x, 'r2');
+        seguidas = x.pnl < 0 ? seguidas + 1 : 0;
+        if (seguidas >= 2) cortar = true;
+      });
+    });
+    t.forEach((x) => { if (x.fuera) marca(x, 'rv'); });
+    const dias = d3.groups(t, (x) => x.dia).sort((a, b) => d3.ascending(a[0], b[0])).map(([dia, g]) => {
+      const rs = g.flatMap((x) => porId.get(x.id) || []);
+      const maxCuenta = d3.max(d3.rollups(g, (v) => v.length, (x) => x.cuenta), (d) => d[1]);
+      const ok3 = !rs.includes('r3'), ok2 = !rs.includes('r2'), okv = !rs.includes('rv');
+      return {dia, pnl: d3.sum(g, (x) => x.pnl), n: g.length, maxCuenta, ok3, ok2, okv, ok: ok3 && ok2 && okv,
+        tras2: g.filter((x) => (porId.get(x.id) || []).includes('r2')).length, fuera: g.filter((x) => x.fuera).length};
+    });
+    // Consistencia: cuentas con ganancia del ciclo cuyo mejor día no pasa el máximo de su firma.
+    const cs = cuentas.filter((c) => c['Cuenta'] && (!p.firma || String(c['Firma'] || '') === p.firma) && (!p.etapa || c['Etapa'] === p.etapa) && (!p.cuenta || String(c['Cuenta']) === p.cuenta)
+      && typeof c['Consistencia actual'] === 'number' && n(c['Ganancia del ciclo']) > 0);
+    const consOk = cs.filter((c) => c['Consistencia actual'] <= (typeof c['Consistencia máx'] === 'number' ? c['Consistencia máx'] : 0.4) + 0.0005);
+    const ultimaCons = cs.slice().sort((a, b) => d3.descending(String(a['Fecha de inicio']), String(b['Fecha de inicio'])))[0] || null;
+    if (!dias.length) return [{dias: 0, cons_total: cs.length, cons_ok: consOk.length, _por_id: porId}];
+    let ra = 0;
+    for (let i = dias.length - 1; i >= 0 && dias[i].ok; i--) ra += 1;
+    let rm = 0, k = 0;
+    dias.forEach((d) => { k = d.ok ? k + 1 : 0; rm = Math.max(rm, k); });
+    const okD = dias.filter((d) => d.ok), badD = dias.filter((d) => !d.ok);
+    const rotas = t.filter((x) => porId.has(x.id));
+    const pc = (f) => r1(dias.filter(f).length / dias.length * 100);
+    const u = dias[dias.length - 1];
+    return [{
+      dias: dias.length, ok: okD.length, pct_ok: pc((d) => d.ok),
+      pct3: pc((d) => d.ok3), pct2: pc((d) => d.ok2), pctv: pc((d) => d.okv),
+      racha_actual: ra, racha_max: rm,
+      avg_ok: okD.length ? r2(d3.mean(okD, (d) => d.pnl)) : null,
+      avg_bad: badD.length ? r2(d3.mean(badD, (d) => d.pnl)) : null,
+      rotas_n: rotas.length, rotas_pnl: r2(d3.sum(rotas, (x) => x.pnl)),
+      ultimo: u.dia, u_ok3: u.ok3, u_ok2: u.ok2, u_okv: u.okv, u_max: u.maxCuenta, u_tras2: u.tras2, u_fuera: u.fuera, u_n: u.n,
+      cons_total: cs.length, cons_ok: consOk.length,
+      cons_pct: cs.length ? r1(consOk.length / cs.length * 100) : null,
+      cons_ultima: ultimaCons ? {cuenta: String(ultimaCons['Cuenta']), v: ultimaCons['Consistencia actual'], max: typeof ultimaCons['Consistencia máx'] === 'number' ? ultimaCons['Consistencia máx'] : 0.4} : null,
+      _por_id: porId,
+    }];
+  },
+});
+
+dash.draw('reglas-dia', (e) => {
+  const r = TJ.row0('disciplina');
+  e.textContent = r && r.ultimo ? 'Último día operado: ' + TJ.DIAS[TJ.parseDay(r.ultimo).getUTCDay()] + ' ' + TJ.dayLabel(r.ultimo) : '—';
+});
+dash.draw('reglas', (box) => {
+  const s = dash.data('disciplina');
+  if (s.status !== 'ok' || !s.data[0]) { TJ.placeholder(box, 'disciplina'); return; }
+  const r = s.data[0];
+  const {el, svgIc, ICON} = NUEVO;
+  box.replaceChildren();
+  const pctCol = (v, txt) => {
+    const c = el('div', 'pc');
+    if (v == null) { c.append(el('span', '', txt || '')); return c; }
+    c.append(el('span', '', TJ.pct1(v) + ' ' + (txt || 'de los días')));
+    const bar = el('div', 'tj-bar'); const i = el('i'); i.style.width = Math.max(0, Math.min(100, v)) + '%'; i.style.background = v >= 80 ? 'var(--color-ok)' : v >= 50 ? 'var(--color-warn)' : 'var(--color-bad)'; bar.append(i); c.append(bar);
+    return c;
+  };
+  const fila = (estado, nombre, det, v, txt) => {
+    const row = el('div', 'rule');
+    const st = el('span', 'st ' + estado); st.append(svgIc(ICON[estado])); st.setAttribute('aria-label', estado === 'ok' ? 'Cumplida' : estado === 'bad' ? 'Rota' : 'Sin dato');
+    row.append(st, el('span', '', nombre), el('span', 'det', det), pctCol(v, txt));
+    box.append(row);
+  };
+  const sinDias = !r.dias;
+  const pos = (k) => k + (k === 1 ? ' posición' : ' posiciones');
+  fila(sinDias ? 'na' : r.u_ok3 ? 'ok' : 'bad', 'Máximo 3 trades por día', sinDias ? 'Sin días con este filtro' : r.u_ok3 ? 'Máx. ' + r.u_max + ' en una cuenta' : r.u_max + ' en una cuenta', sinDias ? null : r.pct3);
+  fila(sinDias ? 'na' : r.u_ok2 ? 'ok' : 'bad', 'Parar después de 2 pérdidas seguidas', sinDias ? '' : r.u_ok2 ? 'Paraste a tiempo' : 'Seguiste ' + pos(r.u_tras2) + ' más', sinDias ? null : r.pct2);
+  fila(sinDias ? 'na' : r.u_okv ? 'ok' : 'bad', 'Operar solo de ' + TJ.VENTANA.desde + ' a ' + TJ.VENTANA.hasta + ' NY', sinDias ? '' : r.u_okv ? 'Todas dentro' : pos(r.u_fuera) + ' fuera', sinDias ? null : r.pctv);
+  const cu = r.cons_ultima;
+  fila(!cu ? 'na' : cu.v <= cu.max + 0.0005 ? 'ok' : 'bad', 'Mejor día bajo el 40% (consistencia)', cu ? TJ.short(cu.cuenta) + ': ' + d3.format('.0%')(cu.v) + ' (máx. ' + d3.format('.0%')(cu.max) + ')' : 'Sin cuentas con ganancia', r.cons_pct, 'de las cuentas con ganancia');
+  fila('na', 'No operar 5 min antes ni después de una noticia roja', 'Se revisa a mano: el Sheet no guarda las noticias', null, '');
+});
+const dfx = (name, field, fmt, color) => fieldDraw(name, 'disciplina', field, fmt, color);
+dfx('d-pct', 'pct_ok', 'pct');
+dfx('d-ok', 'ok', 'n');
+dfx('d-dias', 'dias', 'n');
+dash.draw('d-ra', (e) => { const r = TJ.row0('disciplina'); e.textContent = r && r.dias ? r.racha_actual + (r.racha_actual === 1 ? ' día' : ' días') : '—'; });
+dash.draw('d-rm', (e) => { const r = TJ.row0('disciplina'); e.textContent = r && r.dias ? r.racha_max + (r.racha_max === 1 ? ' día' : ' días') : '—'; });
+dfx('d-avg-ok', 'avg_ok', 'susd', 'sign');
+dfx('d-avg-bad', 'avg_bad', 'susd', 'sign');
+dfx('d-rot-pnl', 'rotas_pnl', 'susd', 'sign');
+dfx('d-rot-n', 'rotas_n', 'n');
+
+// Mapa de calor: franja × día de la semana
+dash.draw('heatmap', (box) => {
+  const t = TJ.posiciones();
+  if (!t) { TJ.placeholder(box, 'posiciones'); return; }
+  box.replaceChildren();
+  if (!t.length) { TJ.note(box, 'Sin posiciones con este filtro.'); return; }
+  const {el} = NUEVO;
+  const F = ['Antes 9:30', '9:30–10:00', '10:00–11:00', '11:00–12:00', 'Después 12:00'];
+  const wd = (x) => TJ.parseDay(x.dia).getUTCDay();
+  const usados = new Set(t.map(wd));
+  const cols = [1, 2, 3, 4, 5].concat([6, 0].filter((d) => usados.has(d)));
+  const NOM = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const agg = d3.rollup(t, (v) => ({pnl: d3.sum(v, (x) => x.pnl), n: v.length}), (x) => x.franja, wd);
+  const mx = d3.max(Array.from(agg.values()).flatMap((m) => Array.from(m.values()).map((a) => Math.abs(a.pnl)))) || 1;
+  const vf = TJ.franjaDe(TJ.VENTANA_MIN[0]);
+  const grid = el('div', 'hm');
+  grid.style.gridTemplateColumns = '96px repeat(' + cols.length + ', minmax(0, 1fr))';
+  grid.append(el('span'));
+  cols.forEach((c) => grid.append(el('span', 'hm-c', NOM[c])));
+  F.forEach((f) => {
+    grid.append(el('span', f === vf ? 'dv-in' : '', f));
+    cols.forEach((c) => {
+      const a = agg.get(f) && agg.get(f).get(c);
+      const cell = el('div', 'cell');
+      if (a && a.n) {
+        const k = Math.round(12 + Math.min(1, Math.abs(a.pnl) / mx) * 48);
+        cell.style.background = 'color-mix(in srgb, ' + (a.pnl >= 0 ? 'var(--color-ok)' : 'var(--color-bad)') + ' ' + k + '%, var(--color-panel))';
+        cell.append(el('b', '', NUEVO.sm0(a.pnl)), el('small', '', a.n + ' pos'));
+        cell.title = NOM[c] + ' · ' + f + ': ' + TJ.smoney(a.pnl) + ' en ' + TJ.posTxt(a.n);
+      }
+      grid.append(cell);
+    });
+  });
+  box.append(grid);
+});
+
+// ——— Negocio de cuentas ———
+dash.draw('rec-v', (e) => { const r = TJ.row0('dinero'); e.textContent = r && r.recuperado != null ? Math.round(r.recuperado) + '%' : '—'; });
+dash.draw('rec-txt', (e) => {
+  const r = TJ.row0('dinero');
+  if (!r || r.recuperado == null) { e.textContent = '—'; return; }
+  e.textContent = TJ.money(r.retirado) + ' retirados de ' + TJ.money(r.invertido) + ' invertidos · ' + (r.neto < 0 ? 'faltan ' + TJ.money(-r.neto) + ' para quedar en cero' : 'ya recuperaste todo y vas ' + TJ.smoney(r.neto));
+});
+dash.draw('rec-bar', (e) => {
+  const r = TJ.row0('dinero');
+  const v = r && r.recuperado != null ? Math.max(0, Math.min(100, r.recuperado)) : 0;
+  const i = e.querySelector('i'); if (i) { i.style.width = v + '%'; i.style.background = r && r.neto >= 0 ? 'var(--color-ok)' : 'var(--color-accent)'; }
+  e.setAttribute('aria-label', 'Recuperado ' + Math.round(v) + '% de lo invertido');
+});
+dash.draw('embudo-barras', (box) => {
+  const r = TJ.row0('embudo');
+  if (!r) { TJ.placeholder(box, 'embudo'); return; }
+  box.replaceChildren();
+  if (!r.pagadas) { TJ.note(box, 'Sin evaluaciones pagadas con este filtro.'); return; }
+  const {el} = NUEVO;
+  const filas = [
+    ['Evaluaciones pagadas', r.pagadas, 'compras y resets'],
+    ['Aprobadas', r.aprobadas + r.en_revision, r.en_revision ? r.en_revision + ' en revisión' : ''],
+    ['Fondeadas recibidas', r.fondeadas, ''],
+    ['Fondeadas que cobraron', r.con_retiro, r.retiros + (r.retiros === 1 ? ' retiro' : ' retiros') + ' · ' + TJ.money(r.retiro_medio) + ' c/u'],
+  ];
+  filas.forEach(([lab, v, extra], i) => {
+    const row = el('div', 'fun-r');
+    row.append(el('span', '', lab));
+    const b = el('div', 'fun-b');
+    const bar = el('i'); bar.style.width = (v / r.pagadas * 78) + '%'; bar.style.opacity = String(1 - i * 0.16);
+    b.append(bar, el('b', '', String(v)), el('em', '', (i ? TJ.pct1(v / r.pagadas * 100) + ' de las pagadas' : '') + (extra ? (i ? ' · ' : '') + extra : '')));
+    row.append(b);
+    box.append(row);
+  });
+});
+
+dash.calc('porfirma', {
+  inputs: ['cuentas', 'movs'],
+  fn: (cuentas, movs) => {
+    const {n, r1, r2} = NUEVO;
+    const firmaDe = new Map(cuentas.map((c) => [String(c['Cuenta']), String(c['Firma'] || '')]));
+    const firmas = Array.from(new Set(cuentas.map((c) => String(c['Firma'] || '')).filter(Boolean))).sort();
+    return firmas.map((f) => {
+      const cs = cuentas.filter((c) => c['Cuenta'] && String(c['Firma'] || '') === f);
+      const ms = movs.filter((m) => m['Movimiento'] && firmaDe.get(String(m['Cuenta'])) === f);
+      const inv = d3.sum(ms, (m) => n(m['Inversión'])), ret = d3.sum(ms, (m) => n(m['Ingreso']));
+      return {
+        firma: f,
+        pagadas: ms.filter((m) => m['Tipo'] === 'Compra de evaluación' || m['Tipo'] === 'Reset').length,
+        aprobadas: cs.filter((c) => c['Etapa'] === 'Challenge' && (c['Fase'] === 'Aprobada' || c['Fase'] === 'En revisión')).length,
+        fondeadas: cs.filter((c) => c['Etapa'] === 'Fondeada').length,
+        retiros: ms.filter((m) => m['Tipo'] === 'Retiro').length,
+        invertido: r2(inv), retirado: r2(ret), neto: r2(ret - inv), roi: inv ? r1((ret - inv) / inv * 100) : null,
+      };
+    });
+  },
+});
+dash.draw('firmas-rows', (tb) => {
+  const s = dash.data('porfirma');
+  tb.replaceChildren();
+  if (s.status !== 'ok' || !Array.isArray(s.data)) return;
+  const p = TJ.params();
+  if (!s.data.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9; td.className = 'tj-note'; td.textContent = 'Sin firmas registradas.'; tr.append(td); tb.append(tr); return; }
+  s.data.forEach((r) => {
+    const tr = document.createElement('tr');
+    if (p.firma === r.firma) tr.className = 'tj-selrow';
+    const td = (txt, cls) => { const c = document.createElement('td'); c.textContent = txt; if (cls) c.className = cls; tr.append(c); };
+    td(r.firma); td(String(r.pagadas), 'tj-r'); td(String(r.aprobadas), 'tj-r'); td(String(r.fondeadas), 'tj-r'); td(String(r.retiros), 'tj-r');
+    td(TJ.money(r.invertido), 'tj-r'); td(TJ.money(r.retirado), 'tj-r'); td(TJ.smoney(r.neto), 'tj-r ' + sgnCls(r.neto));
+    td(r.roi == null ? '—' : (r.roi > 0 ? '+' : '') + TJ.pct1(r.roi), 'tj-r ' + (r.roi == null ? '' : sgnCls(r.roi)));
+    tb.append(tr);
+  });
+});
+</script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
