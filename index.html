@@ -120,6 +120,8 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tj-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
 .tj-cards.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tj-cards.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tj-cards.k6{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.pila{display:flex;flex-direction:column;gap:18px}
 @media(max-width:700px){.tj-cards.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tj-cards .tj-card{background:var(--color-tile);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .panel > .tj-cards .tj-card{background:var(--color-panel);border:1px solid var(--color-border-line)}
@@ -199,6 +201,9 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tj-table .tj-r{text-align:right}
 .tj-table td.tj-wrap{white-space:normal;min-width:220px}
 .tj-table tr.tj-selrow td{background:var(--color-accent-bg)}
+.tj-tablewrap > .tj-h3{margin-bottom:6px}
+.mini{display:inline-block;width:46px;height:6px;border-radius:3px;background:var(--color-tile);margin-right:8px;vertical-align:middle;overflow:hidden;direction:rtl}
+.mini i{display:block;height:100%;border-radius:3px}
 
 /* Etiquetas y barras */
 .tj-tag{display:inline-block;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--color-tile);color:var(--color-fg-muted);white-space:nowrap}
@@ -451,10 +456,32 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
     <div class="card">
       <div class="card-h"><h2 class="tj-h2">Tus reglas</h2><span class="tj-note" data-draw="reglas-dia">—</span></div>
       <div class="rules" data-draw="reglas"></div>
-      <p class="tj-note">El círculo es el último día operado; el porcentaje, los días (o cuentas) que cumplen desde el inicio. Las reglas de trades y pérdidas se cuentan por cuenta y por día. Sigue los filtros.</p>
+      <p class="tj-note">El círculo es el último día operado; el porcentaje, los días (o cuentas) que cumplen desde el inicio. La regla de pérdidas seguidas se cuenta por cuenta y por día. Sigue los filtros.</p>
     </div>
 
-    <div class="tj-cards">
+    <div class="card" id="cantidad">
+      <div class="card-h"><h2 class="tj-h2">¿Con cuántas operaciones al día te va mejor?</h2><span class="tj-note">por cuenta y por día · sigue los filtros</span></div>
+      <p class="tj-lead" data-draw="cantidad-lead">—</p>
+      <div class="pila">
+        <div class="tj-tablewrap">
+          <h3 class="tj-h3">Según cuántas operaciones hiciste ese día</h3>
+          <table class="tj-table">
+            <thead><tr><th>Operaciones al día</th><th class="tj-r">Días</th><th class="tj-r">Días en positivo</th><th class="tj-r">P&amp;L medio por día</th><th class="tj-r">P&amp;L total</th></tr></thead>
+            <tbody data-draw="cantidad-rows"></tbody>
+          </table>
+        </div>
+        <div class="tj-tablewrap">
+          <h3 class="tj-h3">Según el número de la operación en el día</h3>
+          <table class="tj-table">
+            <thead><tr><th>Operación del día</th><th class="tj-r">Operaciones</th><th class="tj-r">Winrate</th><th class="tj-r">P&amp;L medio</th><th class="tj-r">P&amp;L total</th></tr></thead>
+            <tbody data-draw="orden-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="tj-note">Una operación es una posición con sus cierres parciales. Arriba, cómo terminan los días según cuántas operaciones hiciste. Abajo, lo que deja en promedio la 1.ª, la 2.ª, la 3.ª operación del día, para ver desde cuál te conviene parar. La estrella y el fondo azul marcan el mejor grupo (con al menos 3 días o 5 operaciones).</p>
+    </div>
+
+    <div class="tj-cards k6">
       <div class="tj-card"><span class="tj-card-l">Días que cumpliste todo</span><span class="tj-card-v" data-draw="d-pct">—</span><span class="tj-card-s"><span data-draw="d-ok">—</span> de <span data-draw="d-dias">—</span> días operados</span></div>
       <div class="tj-card"><span class="tj-card-l">Racha actual</span><span class="tj-card-v" data-draw="d-ra">—</span><span class="tj-card-s">días seguidos cumpliendo</span></div>
       <div class="tj-card"><span class="tj-card-l">Racha más larga</span><span class="tj-card-v" data-draw="d-rm">—</span><span class="tj-card-s">días seguidos cumpliendo</span></div>
@@ -674,7 +701,7 @@ window.dash = (() => {
 <script>
 window.TJ = (() => {
   // Tu ventana de ejecución, en hora de Nueva York.
-  const VENTANA = {desde: '10:00', hasta: '11:00'};
+  const VENTANA = {desde: '9:30', hasta: '12:00'};
   const toMin = (hm) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
   const VENTANA_MIN = [toMin(VENTANA.desde), toMin(VENTANA.hasta)];
   const f2 = d3.format(',.2f');
@@ -702,6 +729,8 @@ window.TJ = (() => {
     const hh = p.hour === '24' ? '00' : p.hour;
     return {fecha: p.year + '-' + p.month + '-' + p.day, hm: hh + ':' + p.minute, min: Number(hh) * 60 + Number(p.minute)};
   };
+  const FRANJA_MIN = {'Antes 9:30': [0, 570], '9:30–10:00': [570, 600], '10:00–11:00': [600, 660], '11:00–12:00': [660, 720], 'Después 12:00': [720, 1440]};
+  const enVentana = (f) => !!FRANJA_MIN[f] && FRANJA_MIN[f][0] >= VENTANA_MIN[0] && FRANJA_MIN[f][1] <= VENTANA_MIN[1];
   const franjaDe = (min) => (min < 570 ? 'Antes 9:30' : min < 600 ? '9:30–10:00' : min < 660 ? '10:00–11:00' : min < 720 ? '11:00–12:00' : 'Después 12:00');
   // Posiciones con los filtros de la página (firma, etapa, cuenta).
   function posiciones() {
@@ -726,7 +755,7 @@ window.TJ = (() => {
     return fmtDay(new Date()).slice(0, 7);
   }
   function shiftMonth(ym, k) { return fmtDay(d3.utcMonth.offset(parseDay(ym + '-01'), k)).slice(0, 7); }
-  return {VENTANA, VENTANA_MIN, posTxt, f2, money, smoney, pct1, MESES, MES3, DIAS, parseDay, fmtDay, dayLabel, short, params, num, limaMs, limaToNy, franjaDe, posiciones, byDay, row0, note, placeholder, curMonth, shiftMonth};
+  return {VENTANA, VENTANA_MIN, enVentana, posTxt, f2, money, smoney, pct1, MESES, MES3, DIAS, parseDay, fmtDay, dayLabel, short, params, num, limaMs, limaToNy, franjaDe, posiciones, byDay, row0, note, placeholder, curMonth, shiftMonth};
 })();
 
 </script>
@@ -1684,9 +1713,9 @@ dash.draw('det-rows', (tb) => {
     const c = td('');
     const tag = document.createElement('span'); tag.className = 'tj-tag ' + (x.fuera ? 'tj-tag-warn' : 'tj-tag-ok'); tag.textContent = x.fuera ? 'Fuera' : 'Dentro'; c.append(tag);
     const dis = TJ.row0('disciplina');
-    const rs = dis && dis._por_id ? (dis._por_id.get(x.id) || []).filter((r) => r !== 'rv') : [];
+    const rs = dis && dis._por_id ? (dis._por_id.get(x.id) || []).filter((r) => r === 'r2') : [];
     const c2 = td('');
-    const NOMBRE = {r3: 'Más de 3', r2: 'Tras 2 pérdidas'};
+    const NOMBRE = {r2: 'Tras ' + PERDIDAS_SEGUIDAS + ' pérdidas'};
     if (!rs.length) { const ok = document.createElement('span'); ok.className = 'tj-tag tj-tag-ok'; ok.textContent = 'Cumple'; c2.append(ok); }
     rs.forEach((r, i) => { const b = document.createElement('span'); b.className = 'tj-tag tj-tag-bad'; b.textContent = NOMBRE[r] || r; if (i) b.style.marginLeft = '4px'; c2.append(b); });
     tb.append(tr);
@@ -1785,9 +1814,8 @@ dash.draw('franjas', (el) => {
   const hasNeg = agg.some((a) => a.pnl < 0), hasPos = agg.some((a) => a.pnl > 0);
   const zero = hasNeg && hasPos ? 50 : hasNeg ? 100 : 0;
   const span = hasNeg && hasPos ? 50 : 100;
-  const vf = TJ.franjaDe(TJ.VENTANA_MIN[0]);
   agg.forEach((a) => {
-    const row = document.createElement('div'); row.className = 'tj-fr' + (a.f === vf ? ' tj-fr-in' : '');
+    const row = document.createElement('div'); row.className = 'tj-fr' + (TJ.enVentana(a.f) ? ' tj-fr-in' : '');
     const l = document.createElement('span'); l.textContent = a.f; row.append(l);
     const tr = document.createElement('div'); tr.className = 'tj-frtrack';
     const z = document.createElement('span'); z.className = 'tj-frzero'; z.style.left = zero + '%'; tr.append(z);
@@ -2012,13 +2040,12 @@ dash.draw('franjas-fase', (box) => {
   const series = [['Challenge', dash.colors[0]], ['Fondeada', dash.colors[1]]];
   const agg = F.map((f) => series.map(([et]) => { const g = t.filter((x) => x.franja === f && x.etapa === et); return {pnl: d3.sum(g, (x) => x.pnl), n: g.length}; }));
   const mx = d3.max(agg.flat(), (a) => Math.abs(a.pnl)) || 1;
-  const vf = TJ.franjaDe(TJ.VENTANA_MIN[0]);
   const grid = el('div', 'dv');
   F.forEach((f, i) => {
     series.forEach(([et, color], j) => {
       const a = agg[i][j];
       const pad = j ? '1px 0 10px' : '2px 0 1px';
-      const lab = el('span', f === vf ? 'dv-in' : '', j ? '' : f); lab.style.padding = pad; grid.append(lab);
+      const lab = el('span', TJ.enVentana(f) ? 'dv-in' : '', j ? '' : f); lab.style.padding = pad; grid.append(lab);
       const neg = el('div', 'dv-n'), pos = el('div', 'dv-p');
       neg.style.padding = pad; pos.style.padding = pad;
       if (a.n) {
@@ -2036,6 +2063,7 @@ dash.draw('franjas-fase', (box) => {
 });
 
 // ——— Disciplina ———
+const PERDIDAS_SEGUIDAS = 3;
 dash.calc('disciplina', {
   inputs: ['posiciones', 'cuentas'],
   fn: (posiciones, cuentas) => {
@@ -2047,19 +2075,17 @@ dash.calc('disciplina', {
     const marca = (x, r) => { if (!porId.has(x.id)) porId.set(x.id, []); porId.get(x.id).push(r); };
     d3.groups(t, (x) => x.dia + '|' + x.cuenta).forEach(([, g]) => {
       let seguidas = 0, cortar = false;
-      g.forEach((x, i) => {
-        if (i >= 3) marca(x, 'r3');
+      g.forEach((x) => {
         if (cortar) marca(x, 'r2');
         seguidas = x.pnl < 0 ? seguidas + 1 : 0;
-        if (seguidas >= 2) cortar = true;
+        if (seguidas >= PERDIDAS_SEGUIDAS) cortar = true;
       });
     });
     t.forEach((x) => { if (x.fuera) marca(x, 'rv'); });
     const dias = d3.groups(t, (x) => x.dia).sort((a, b) => d3.ascending(a[0], b[0])).map(([dia, g]) => {
       const rs = g.flatMap((x) => porId.get(x.id) || []);
-      const maxCuenta = d3.max(d3.rollups(g, (v) => v.length, (x) => x.cuenta), (d) => d[1]);
-      const ok3 = !rs.includes('r3'), ok2 = !rs.includes('r2'), okv = !rs.includes('rv');
-      return {dia, pnl: d3.sum(g, (x) => x.pnl), n: g.length, maxCuenta, ok3, ok2, okv, ok: ok3 && ok2 && okv,
+      const ok2 = !rs.includes('r2'), okv = !rs.includes('rv');
+      return {dia, pnl: d3.sum(g, (x) => x.pnl), n: g.length, ok2, okv, ok: ok2 && okv,
         tras2: g.filter((x) => (porId.get(x.id) || []).includes('r2')).length, fuera: g.filter((x) => x.fuera).length};
     });
     // Consistencia: cuentas con ganancia del ciclo cuyo mejor día no pasa el máximo de su firma.
@@ -2078,12 +2104,12 @@ dash.calc('disciplina', {
     const u = dias[dias.length - 1];
     return [{
       dias: dias.length, ok: okD.length, pct_ok: pc((d) => d.ok),
-      pct3: pc((d) => d.ok3), pct2: pc((d) => d.ok2), pctv: pc((d) => d.okv),
+      pct2: pc((d) => d.ok2), pctv: pc((d) => d.okv),
       racha_actual: ra, racha_max: rm,
       avg_ok: okD.length ? r2(d3.mean(okD, (d) => d.pnl)) : null,
       avg_bad: badD.length ? r2(d3.mean(badD, (d) => d.pnl)) : null,
       rotas_n: rotas.length, rotas_pnl: r2(d3.sum(rotas, (x) => x.pnl)),
-      ultimo: u.dia, u_ok3: u.ok3, u_ok2: u.ok2, u_okv: u.okv, u_max: u.maxCuenta, u_tras2: u.tras2, u_fuera: u.fuera, u_n: u.n,
+      ultimo: u.dia, u_ok2: u.ok2, u_okv: u.okv, u_tras2: u.tras2, u_fuera: u.fuera, u_n: u.n,
       cons_total: cs.length, cons_ok: consOk.length,
       cons_pct: cs.length ? r1(consOk.length / cs.length * 100) : null,
       cons_ultima: ultimaCons ? {cuenta: String(ultimaCons['Cuenta']), v: ultimaCons['Consistencia actual'], max: typeof ultimaCons['Consistencia máx'] === 'number' ? ultimaCons['Consistencia máx'] : 0.4} : null,
@@ -2117,8 +2143,7 @@ dash.draw('reglas', (box) => {
   };
   const sinDias = !r.dias;
   const pos = (k) => k + (k === 1 ? ' posición' : ' posiciones');
-  fila(sinDias ? 'na' : r.u_ok3 ? 'ok' : 'bad', 'Máximo 3 trades por día', sinDias ? 'Sin días con este filtro' : r.u_ok3 ? 'Máx. ' + r.u_max + ' en una cuenta' : r.u_max + ' en una cuenta', sinDias ? null : r.pct3);
-  fila(sinDias ? 'na' : r.u_ok2 ? 'ok' : 'bad', 'Parar después de 2 pérdidas seguidas', sinDias ? '' : r.u_ok2 ? 'Paraste a tiempo' : 'Seguiste ' + pos(r.u_tras2) + ' más', sinDias ? null : r.pct2);
+  fila(sinDias ? 'na' : r.u_ok2 ? 'ok' : 'bad', 'Parar después de ' + PERDIDAS_SEGUIDAS + ' pérdidas seguidas', sinDias ? 'Sin días con este filtro' : r.u_ok2 ? 'Paraste a tiempo' : 'Seguiste ' + pos(r.u_tras2) + ' más', sinDias ? null : r.pct2);
   fila(sinDias ? 'na' : r.u_okv ? 'ok' : 'bad', 'Operar solo de ' + TJ.VENTANA.desde + ' a ' + TJ.VENTANA.hasta + ' NY', sinDias ? '' : r.u_okv ? 'Todas dentro' : pos(r.u_fuera) + ' fuera', sinDias ? null : r.pctv);
   const cu = r.cons_ultima;
   fila(!cu ? 'na' : cu.v <= cu.max + 0.0005 ? 'ok' : 'bad', 'Mejor día bajo el 40% (consistencia)', cu ? TJ.short(cu.cuenta) + ': ' + d3.format('.0%')(cu.v) + ' (máx. ' + d3.format('.0%')(cu.max) + ')' : 'Sin cuentas con ganancia', r.cons_pct, 'de las cuentas con ganancia');
@@ -2149,13 +2174,12 @@ dash.draw('heatmap', (box) => {
   const NOM = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   const agg = d3.rollup(t, (v) => ({pnl: d3.sum(v, (x) => x.pnl), n: v.length}), (x) => x.franja, wd);
   const mx = d3.max(Array.from(agg.values()).flatMap((m) => Array.from(m.values()).map((a) => Math.abs(a.pnl)))) || 1;
-  const vf = TJ.franjaDe(TJ.VENTANA_MIN[0]);
   const grid = el('div', 'hm');
   grid.style.gridTemplateColumns = '96px repeat(' + cols.length + ', minmax(0, 1fr))';
   grid.append(el('span'));
   cols.forEach((c) => grid.append(el('span', 'hm-c', NOM[c])));
   F.forEach((f) => {
-    grid.append(el('span', f === vf ? 'dv-in' : '', f));
+    grid.append(el('span', TJ.enVentana(f) ? 'dv-in' : '', f));
     cols.forEach((c) => {
       const a = agg.get(f) && agg.get(f).get(c);
       const cell = el('div', 'cell');
@@ -2243,6 +2267,94 @@ dash.draw('firmas-rows', (tb) => {
     td(r.roi == null ? '—' : (r.roi > 0 ? '+' : '') + TJ.pct1(r.roi), 'tj-r ' + (r.roi == null ? '' : sgnCls(r.roi)));
     tb.append(tr);
   });
+});
+
+// ——— ¿Con cuántas operaciones al día te va mejor? ———
+// Cada día de cada cuenta es una unidad; una operación es una posición con sus cierres parciales.
+const TOPE_OPS = 6;
+dash.calc('por_cantidad', {
+  inputs: ['posiciones'],
+  fn: (posiciones) => {
+    const p = dash.params() || {};
+    const {r1, r2} = NUEVO;
+    const t = (posiciones || []).filter((x) => (!p.firma || x.firma === p.firma) && (!p.etapa || x.etapa === p.etapa) && (!p.cuenta || x.cuenta === p.cuenta));
+    const dias = [], ops = [];
+    d3.groups(t, (x) => x.dia + '|' + x.cuenta).forEach(([, g]) => {
+      g = g.slice().sort((a, b) => d3.ascending(a.entrada_lima, b.entrada_lima));
+      dias.push({n: g.length, pnl: d3.sum(g, (x) => x.pnl)});
+      g.forEach((x, i) => ops.push({orden: i + 1, pnl: x.pnl}));
+    });
+    const grupo = (k) => Math.min(k, TOPE_OPS);
+    const cantidad = d3.range(1, TOPE_OPS + 1).map((k) => {
+      const g = dias.filter((d) => grupo(d.n) === k);
+      return {k, dias: g.length, positivos: g.filter((d) => d.pnl > 0).length,
+        pct_pos: g.length ? r1(g.filter((d) => d.pnl > 0).length / g.length * 100) : null,
+        medio: g.length ? r2(d3.mean(g, (d) => d.pnl)) : null, total: r2(d3.sum(g, (d) => d.pnl))};
+    }).filter((r) => r.dias);
+    const orden = d3.range(1, TOPE_OPS + 1).map((k) => {
+      const g = ops.filter((o) => grupo(o.orden) === k);
+      return {k, ops: g.length, winrate: g.length ? r1(g.filter((o) => o.pnl > 0).length / g.length * 100) : null,
+        medio: g.length ? r2(d3.mean(g, (o) => o.pnl)) : null, total: r2(d3.sum(g, (o) => o.pnl))};
+    }).filter((r) => r.ops);
+    const conMin = cantidad.filter((r) => r.dias >= 3);
+    const mejor = d3.greatest(conMin.length ? conMin : cantidad, (r) => r.medio);
+    const mejorOrden = d3.greatest(orden.filter((r) => r.ops >= 5).length ? orden.filter((r) => r.ops >= 5) : orden, (r) => r.medio);
+    const neg = orden.find((r) => r.ops >= 5 && r.medio < 0 && orden.filter((o) => o.k >= r.k && o.ops >= 5).every((o) => o.medio < 0));
+    return [{cantidad, orden, mejor_k: mejor ? mejor.k : null, mejor: mejor || null, pocos: !conMin.length, mejor_orden: mejorOrden ? mejorOrden.k : null, desde_neg: neg ? neg.k : null, dias: dias.length}];
+  },
+});
+const opsTxt = (k) => (k >= TOPE_OPS ? k + ' o más' : String(k)) + (k === 1 ? ' operación' : ' operaciones');
+const ordTxt = (k) => k + '.ª' + (k >= TOPE_OPS ? ' o más' : '');
+dash.draw('cantidad-lead', (p) => {
+  const r = TJ.row0('por_cantidad');
+  p.replaceChildren();
+  if (!r || !r.dias) { p.textContent = r ? 'Sin días operados con este filtro.' : '—'; return; }
+  const b = (txt, cls) => { const x = document.createElement('b'); x.textContent = txt; if (cls) x.className = cls; return x; };
+  const m = r.mejor;
+  p.append('Te va mejor con ', b(opsTxt(m.k)), ' al día: en promedio ', b(TJ.smoney(m.medio), sgnCls(m.medio)), ' por día en ', b(m.dias + (m.dias === 1 ? ' día' : ' días')), ', ', b(TJ.pct1(m.pct_pos)), ' en positivo.');
+  if (r.pocos) p.append(' Todavía hay pocos días por grupo, así que tómalo con cuidado.');
+  if (r.desde_neg) p.append(' Desde la ', b(ordTxt(r.desde_neg)), ' operación del día, cada operación deja en promedio un resultado negativo.');
+});
+const tablaOps = (tb, filas, celdas, mejorK) => {
+  tb.replaceChildren();
+  if (!filas.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.className = 'tj-note'; td.textContent = 'Sin datos con este filtro.'; tr.append(td); tb.append(tr); return; }
+  const mx = d3.max(filas, (r) => Math.abs(r.medio || 0)) || 1;
+  filas.forEach((r) => {
+    const tr = document.createElement('tr');
+    if (r.k === mejorK) tr.className = 'tj-selrow';
+    celdas(r).forEach(([txt, cls, barra]) => {
+      const td = document.createElement('td'); if (cls) td.className = cls;
+      if (barra != null) {
+        const w = document.createElement('span'); w.className = 'mini';
+        const i = document.createElement('i'); i.style.width = (Math.abs(barra) / mx * 100) + '%'; i.style.background = barra >= 0 ? 'var(--color-ok)' : 'var(--color-bad)';
+        w.append(i); td.append(w, document.createTextNode(txt));
+      } else td.textContent = txt;
+      tr.append(td);
+    });
+    tb.append(tr);
+  });
+};
+dash.draw('cantidad-rows', (tb) => {
+  const r = TJ.row0('por_cantidad');
+  if (!r) { tb.replaceChildren(); return; }
+  tablaOps(tb, r.cantidad, (x) => [
+    [opsTxt(x.k) + (x.k === r.mejor_k ? '  ★' : '')],
+    [String(x.dias), 'tj-r'],
+    [x.pct_pos == null ? '—' : TJ.pct1(x.pct_pos), 'tj-r'],
+    [TJ.smoney(x.medio), 'tj-r ' + sgnCls(x.medio), x.medio],
+    [TJ.smoney(x.total), 'tj-r ' + sgnCls(x.total)],
+  ], r.mejor_k);
+});
+dash.draw('orden-rows', (tb) => {
+  const r = TJ.row0('por_cantidad');
+  if (!r) { tb.replaceChildren(); return; }
+  tablaOps(tb, r.orden, (x) => [
+    [ordTxt(x.k) + (x.k === r.mejor_orden ? '  ★' : '')],
+    [String(x.ops), 'tj-r'],
+    [x.winrate == null ? '—' : TJ.pct1(x.winrate), 'tj-r'],
+    [TJ.smoney(x.medio), 'tj-r ' + sgnCls(x.medio), x.medio],
+    [TJ.smoney(x.total), 'tj-r ' + sgnCls(x.total)],
+  ], r.mejor_orden);
 });
 </script>
 <script>
