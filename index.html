@@ -170,6 +170,27 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tj-day.tj-has:hover{border-color:var(--color-fg-muted)}
 .tj-day.tj-up{background:var(--color-ok-bg);border-color:color-mix(in srgb,var(--color-ok) 35%,var(--color-border-line))}
 .tj-day.tj-down{background:var(--color-bad-bg);border-color:color-mix(in srgb,var(--color-bad) 35%,var(--color-border-line))}
+.tj-day.tj-has{--tj-top:var(--color-panel);--tj-bot:color-mix(in srgb,var(--color-fg-muted) 18%,var(--color-panel));background:linear-gradient(to bottom,var(--tj-top) 0 50%,var(--tj-bot) 50% 100%)}
+.tj-day.tj-has.tj-up{--tj-top:var(--color-ok-bg)}
+.tj-day.tj-has.tj-down{--tj-top:var(--color-bad-bg)}
+.tj-day.tj-has.tj-rok{--tj-bot:var(--color-ok-bg)}
+.tj-day.tj-has.tj-rbad{--tj-bot:var(--color-bad-bg)}
+.tj-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 6px;vertical-align:middle;border:1px solid var(--color-border-line)}
+.tj-sw-ok{background:var(--color-ok-bg)}
+.tj-sw-bad{background:var(--color-bad-bg)}
+.tj-sw-none{background:color-mix(in srgb,var(--color-fg-muted) 18%,var(--color-panel))}
+.tj-diario{border-top:1px solid var(--color-border-line);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:10px}
+.tj-fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--color-fg-muted)}
+.tj-in{font:inherit;font-size:14px;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--r);padding:7px 9px;width:100%;box-sizing:border-box}
+.tj-fld .dash-select{max-width:260px}
+.tj-chk{border:1px solid var(--color-border-line);border-radius:var(--r);padding:8px 12px;margin:0;display:flex;flex-direction:column;gap:6px}
+.tj-chk legend{font-size:12px;color:var(--color-fg-muted);padding:0 4px}
+.tj-chk-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.tj-yn{display:inline-flex;gap:14px;font-size:13px}
+.tj-yn label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.tj-yn input{accent-color:var(--color-accent)}
+.tj-diario-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tj-btn{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--color-accent);background:var(--color-accent);color:var(--color-bg);border-radius:var(--r);padding:7px 16px;cursor:pointer}
 .tj-day.tj-sel{outline:2px solid var(--color-accent);outline-offset:1px}
 .tj-day.tj-today .tj-dn{color:var(--color-accent)}
 .tj-dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--color-warn)}
@@ -399,6 +420,7 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
         </div>
       </div>
       <p class="tj-note">Toca un día para ver sus posiciones. La última columna es el total de la semana. <span class="tj-dotkey"></span>hubo posiciones fuera de tu ventana de <span data-draw="ventana">—</span>.</p>
+      <p class="tj-note">Cada día va en dos mitades. Arriba, el dinero:<span class="tj-sw tj-sw-ok"></span>ganaste<span class="tj-sw tj-sw-bad"></span>perdiste. Abajo, tus reglas:<span class="tj-sw tj-sw-ok"></span>cumpliste las tres<span class="tj-sw tj-sw-bad"></span>fallaste alguna<span class="tj-sw tj-sw-none"></span>checklist sin llenar.</p>
       <div class="tj-calhead"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div><div>Semana</div></div>
       <div class="tj-calgrid" data-draw="cal"></div>
       <div class="tj-detail" id="detalle-dia" hidden>
@@ -412,6 +434,25 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
             <thead><tr><th>Hora NY</th><th>Cuenta</th><th>Dirección</th><th class="tj-r">Contratos</th><th class="tj-r">Entrada</th><th class="tj-r">Salida</th><th class="tj-r">P&amp;L</th><th class="tj-r">Duración</th><th>Franja</th><th>Horario</th><th>Reglas</th></tr></thead>
             <tbody data-draw="det-rows"></tbody>
           </table>
+        </div>
+        <div class="tj-diario" id="diario-dia">
+          <h3 class="tj-h3">Tu registro del día</h3>
+          <label class="tj-fld"><span>Plan (antes de operar)</span><input type="text" class="tj-in" data-f="plan" maxlength="300" placeholder="Qué vas a buscar hoy"></label>
+          <label class="tj-fld"><span>Lección (al cerrar)</span><input type="text" class="tj-in" data-f="leccion" maxlength="300" placeholder="Qué te llevas del día"></label>
+          <fieldset class="tj-chk">
+            <legend>Checklist de reglas</legend>
+            <div class="tj-chk-row"><span>En horario 9:30–12:00 NY</span><span class="tj-yn"><label><input type="radio" name="tj-horario" value="si" data-f="horario"> Sí</label><label><input type="radio" name="tj-horario" value="no" data-f="horario"> No</label></span></div>
+            <div class="tj-chk-row"><span>Máximo 3 trades</span><span class="tj-yn"><label><input type="radio" name="tj-max3" value="si" data-f="max3"> Sí</label><label><input type="radio" name="tj-max3" value="no" data-f="max3"> No</label></span></div>
+            <div class="tj-chk-row"><span>Sin promediar en contra</span><span class="tj-yn"><label><input type="radio" name="tj-promediar" value="si" data-f="promediar"> Sí</label><label><input type="radio" name="tj-promediar" value="no" data-f="promediar"> No</label></span></div>
+          </fieldset>
+          <label class="tj-fld"><span>Emoción</span><select class="dash-select" data-f="emocion" aria-label="Emoción"><option value="">Elegir…</option><option value="Tranquilo">Tranquilo</option><option value="FOMO">FOMO</option><option value="Revancha">Revancha</option><option value="Ansioso">Ansioso</option><option value="Confiado">Confiado</option></select></label>
+          <div class="tj-diario-foot">
+            <button type="button" class="tj-btn" data-guardar>Guardar</button>
+            <span class="tj-note" data-msg="dirty" hidden>Tienes cambios sin guardar.</span>
+            <span class="tj-note" data-msg="ok" hidden>Guardado.</span>
+            <span class="tj-note" data-msg="err" hidden>No se guardó. Vuelve a intentarlo.</span>
+          </div>
+          <p class="tj-note">Cumples tus reglas cuando las tres casillas están en Sí, y la mitad de abajo del día se pinta de verde. Lo que guardas queda en este navegador.</p>
         </div>
       </div>
     </div>
@@ -637,7 +678,7 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 /* Motor de la página: lee el Sheet a través de tu script y dibuja cada sección. */
 window.dash = (() => {
   const SRC = {ops: null, cuentas: null, movs: null};
-  const HOJA = {ops: 'Operaciones', cuentas: 'Cuentas', movs: 'Movimientos'};
+  const HOJA = {ops: 'Operaciones', cuentas: 'Cuentas', movs: 'Movimientos', sesiones: 'Sesiones'};
   const calcs = new Map(), draws = new Map(), handlers = [];
   let memo = new Map(), status = 'loading', P = {}, raf = 0;
   const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
@@ -1628,6 +1669,31 @@ dash.draw('hist', (el) => {
 </script>
 <script>
 // Calendario
+// Registro del día: plan, lección, checklist de reglas y emoción.
+// Se guarda en este navegador; si no hay registro guardado y el Sheet trae la pestaña Sesiones, se usa lo de ahí.
+const REG_KEY = 'diario.registro';
+const REGLAS = ['horario', 'max3', 'promediar'];
+const regLocal = () => { try { const o = JSON.parse(localStorage.getItem(REG_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
+const siNo = (v) => { const t = String(v == null ? '' : v).trim().toLowerCase(); return /^s[ií]/.test(t) ? 'si' : /^no/.test(t) ? 'no' : ''; };
+function regSheet() {
+  const s = dash.data('sesiones');
+  const m = new Map();
+  if (s.status !== 'ok' || !Array.isArray(s.data)) return m;
+  const g = d3.group(s.data, (r) => String(r['Fecha'] || String(r['Sesión'] || '').slice(0, 10)).slice(0, 10));
+  g.forEach((rows, dia) => {
+    const o = {};
+    const col = {horario: 'En horario', max3: 'Máx. 3 trades', promediar: 'Sin promediar en contra'};
+    REGLAS.forEach((k) => { const v = rows.map((r) => siNo(r[col[k]])); o[k] = v.includes('no') ? 'no' : v.length && v.every((x) => x === 'si') ? 'si' : ''; });
+    const uniq = (c) => Array.from(new Set(rows.map((r) => String(r[c] == null ? '' : r[c]).trim()).filter(Boolean))).join(' · ');
+    o.plan = uniq('Plan'); o.leccion = uniq('Lección');
+    o.emocion = (rows.map((r) => String(r['Emoción'] || '').trim()).find(Boolean)) || '';
+    if (REGLAS.some((k) => o[k]) || o.plan || o.leccion || o.emocion) m.set(dia, o);
+  });
+  return m;
+}
+const registros = () => { const loc = regLocal(); const sh = regSheet(); return {get: (dia) => loc[dia] || sh.get(dia) || null}; };
+// 'si' = las tres en Sí; 'no' = alguna en No; null = checklist sin llenar.
+const reglasDe = (n) => { if (!n) return null; const v = REGLAS.map((k) => n[k]); if (v.includes('no')) return 'no'; return v.every((x) => x === 'si') ? 'si' : null; };
 // En pantallas angostas cada monto se muestra corto (+$1.6k), y el completo queda en el detalle del día.
 const calShort = (n) => { const a = Math.abs(n), s = n > 0 ? '+$' : n < 0 ? '-$' : '$'; if (a < 1000) return s + Math.round(a); const k = a / 1000; return s + (k < 10 ? String(Math.round(k * 10) / 10) : String(Math.round(k))) + 'k'; };
 const calFill = (el, full, shortTxt) => { const f = document.createElement('span'); f.className = 'tj-full'; f.textContent = full; const s = document.createElement('span'); s.className = 'tj-short'; s.textContent = shortTxt; el.replaceChildren(f, s); };
@@ -1643,6 +1709,7 @@ dash.draw('cal', (el) => {
   const first = TJ.parseDay(TJ.curMonth() + '-01');
   const last = d3.utcMonth.offset(first, 1);
   const days = TJ.byDay(t);
+  const regs = registros();
   const today = TJ.fmtDay(new Date());
   let d = d3.utcMonday.floor(first);
   while (d < last) {
@@ -1650,17 +1717,18 @@ dash.draw('cal', (el) => {
     for (let i = 0; i < 7; i++) {
       const key = TJ.fmtDay(d);
       const v = days.get(key);
+      const r = v ? reglasDe(regs.get(key)) : null;
       const inMonth = d.getUTCMonth() === first.getUTCMonth();
       const cell = document.createElement('button');
       cell.type = 'button';
-      cell.className = 'tj-day' + (inMonth ? '' : ' tj-out') + (v ? ' tj-has ' + (v.pnl >= 0 ? 'tj-up' : 'tj-down') : '') + (p.dia === key ? ' tj-sel' : '') + (key === today ? ' tj-today' : '');
+      cell.className = 'tj-day' + (inMonth ? '' : ' tj-out') + (v ? ' tj-has ' + (v.pnl >= 0 ? 'tj-up' : 'tj-down') + (r === 'si' ? ' tj-rok' : r === 'no' ? ' tj-rbad' : ' tj-rnone') : '') + (p.dia === key ? ' tj-sel' : '') + (key === today ? ' tj-today' : '');
       const dn = document.createElement('span'); dn.className = 'tj-dn'; dn.textContent = String(d.getUTCDate()); cell.append(dn);
       if (v && inMonth) {
         wk += v.pnl; wn += v.n;
         const dp = document.createElement('span'); dp.className = 'tj-dp ' + (v.pnl >= 0 ? 'tj-pos' : 'tj-neg'); calFill(dp, TJ.smoney(v.pnl), calShort(v.pnl)); cell.append(dp);
         const dt = document.createElement('span'); dt.className = 'tj-dt'; calFill(dt, TJ.posTxt(v.n), v.n + ' pos'); cell.append(dt);
         if (v.fuera) { const dot = document.createElement('i'); dot.className = 'tj-dot'; cell.append(dot); }
-        cell.setAttribute('aria-label', key + ': ' + TJ.smoney(v.pnl) + ', ' + TJ.posTxt(v.n) + (v.fuera ? ', ' + v.fuera + ' fuera de tu ventana' : ''));
+        cell.setAttribute('aria-label', key + ': ' + TJ.smoney(v.pnl) + ', ' + TJ.posTxt(v.n) + (v.fuera ? ', ' + v.fuera + ' fuera de tu ventana' : '') + (r === 'si' ? ', reglas cumplidas' : r === 'no' ? ', reglas no cumplidas' : ', checklist sin llenar'));
         cell.addEventListener('click', () => dash.setParams({dia: p.dia === key ? null : key}));
       } else {
         cell.disabled = true;
@@ -1678,6 +1746,49 @@ dash.draw('cal', (el) => {
     el.append(w);
   }
 });
+// Cuadro del día: se llena al abrir un día y se guarda al tocar Guardar.
+let tjDia = null, tjDirty = false, tjSnap = '';
+const tjCampos = () => document.querySelectorAll('#diario-dia [data-f]');
+const tjMsg = (which) => document.querySelectorAll('#diario-dia [data-msg]').forEach((m) => { m.hidden = m.dataset.msg !== which; });
+function tjLlenar(n) {
+  tjCampos().forEach((el) => {
+    if (el === document.activeElement) return;
+    const v = n && typeof n[el.dataset.f] === 'string' ? n[el.dataset.f] : '';
+    if (el.type === 'radio') el.checked = el.value === v; else el.value = v;
+  });
+}
+function tjLeer() {
+  const row = {};
+  tjCampos().forEach((el) => {
+    const k = el.dataset.f;
+    if (el.type === 'radio') { if (el.checked) row[k] = el.value; else if (!(k in row)) row[k] = ''; }
+    else row[k] = String(el.value || '').trim();
+  });
+  return row;
+}
+dash.onData(() => {
+  const dia = TJ.params().dia || null;
+  const n = dia ? registros().get(dia) : null;
+  const snap = JSON.stringify(n || {});
+  if (dia !== tjDia) { tjDia = dia; tjDirty = false; tjSnap = snap; tjLlenar(n); tjMsg(null); return; }
+  if (!tjDirty && snap !== tjSnap) { tjSnap = snap; tjLlenar(n); }
+});
+tjCampos().forEach((el) => {
+  const marcar = () => { tjDirty = true; tjMsg('dirty'); };
+  el.addEventListener('input', marcar);
+  el.addEventListener('change', marcar);
+});
+document.querySelectorAll('#diario-dia [data-guardar]').forEach((b) => b.addEventListener('click', () => {
+  const dia = tjDia;
+  if (!dia) return;
+  const row = tjLeer();
+  row.actualizado = new Date().toISOString();
+  let ok = true;
+  try { const o = regLocal(); o[dia] = row; localStorage.setItem(REG_KEY, JSON.stringify(o)); } catch (e) { ok = false; }
+  if (ok) { tjDirty = false; tjSnap = JSON.stringify(row); }
+  tjMsg(ok ? 'ok' : 'err');
+  dash.setParams({});
+}));
 const dayPos = () => { const p = TJ.params(); const t = TJ.posiciones(); return t && p.dia ? t.filter((x) => x.dia === p.dia).sort((a, b) => d3.ascending(a.entrada_lima, b.entrada_lima)) : null; };
 dash.draw('det-title', (el) => {
   const p = TJ.params();
