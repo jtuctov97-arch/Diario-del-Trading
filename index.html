@@ -228,6 +228,7 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tj-acc{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .tj-acc .tj-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .tj-acc .tj-card-v{font-size:20px}
+.tj-acc .tj-req-h{font-size:12px;font-weight:600;color:var(--color-fg-muted);margin-top:8px}
 .tj-acc .tj-bl{font-size:12px;color:var(--color-fg-muted);display:flex;justify-content:space-between;gap:8px;margin-top:4px}
 
 /* Franjas */
@@ -1813,6 +1814,14 @@ dash.draw('det-rows', (tb) => {
 <script>
 // Cuentas
 const ACTIVAS = ['Evaluación', 'En revisión', 'Fondeada'];
+// Requisitos de cada firma y plan, de sus centros de ayuda oficiales (revisados el 18 dic 2026).
+// FundedNext Futures Rapid Pro: helpfutures.fundednext.com, "Performance Reward eligibility criteria ... Rapid Pro".
+// LucidFlex: support.lucidtrading.com, "LucidFlex Evaluation Account", "LucidFlex Consistency Percentage" y "LucidFlex Payouts".
+const REGLAS_FIRMA = [
+  {match: /Rapid Pro/i, challenge: {cons: 0}, fondeada: {cons: 0.4, ganMin: 500, dias: 3}},
+  {match: /Lucid/i, challenge: {cons: 0.4}, fondeada: {cons: 0, diasGan: 5, ganDia: 100, retiroMin: 500, partRetiro: 0.5}},
+];
+const reglasDeFirma = (firma) => REGLAS_FIRMA.find((x) => x.match.test(String(firma || ''))) || null;
 const cuentasFiltradas = () => { const s = dash.data('cuentas'); if (s.status !== 'ok') return null; const p = TJ.params(); return s.data.filter((r) => r['Cuenta'] && (!p.firma || String(r['Firma'] || '') === p.firma)); };
 dash.draw('activas', (el) => {
   const all = cuentasFiltradas();
@@ -1843,11 +1852,19 @@ dash.draw('activas', (el) => {
         const share = Math.max(0, Math.min(1, gan / obj));
         row('Objetivo', TJ.money(obj) + ' · ' + d3.format('.0%')(gan / obj));
         const bar = document.createElement('div'); bar.className = 'tj-bar'; const i = document.createElement('i'); i.style.width = (share * 100) + '%'; bar.append(i); card.append(bar);
+        const falta = Math.round((obj - gan) * 100) / 100;
+        row('Te falta para el objetivo', falta > 0 ? TJ.money(falta) : 'Objetivo cumplido', falta > 0 ? '' : 'tj-pos');
+      }
+      const rc = reglasDeFirma(r['Firma']);
+      if (rc && rc.challenge.cons > 0 && gan > 0) {
+        const B = TJ.num(r['Mejor día del ciclo']), share = B > 0 ? B / gan : 0;
+        row('Consistencia (máx ' + d3.format('.0%')(rc.challenge.cons) + ')', d3.format('.1%')(share), share <= rc.challenge.cons + 0.0005 ? 'tj-pos' : 'tj-neg');
       }
     } else {
       if (r['Nivel de liquidación'] !== '' && r['Nivel de liquidación'] != null) row('Nivel de liquidación', TJ.money(TJ.num(r['Nivel de liquidación'])));
       if (r['Colchón'] !== '' && r['Colchón'] != null) row('Colchón hasta perderla', TJ.money(TJ.num(r['Colchón'])), TJ.num(r['Colchón']) < 300 ? 'tj-neg' : '');
-      if (typeof r['Consistencia actual'] === 'number') row('Consistencia (máx ' + d3.format('.0%')(typeof r['Consistencia máx'] === 'number' ? r['Consistencia máx'] : 0.4) + ')', d3.format('.1%')(r['Consistencia actual']), r['Consistencia actual'] > (typeof r['Consistencia máx'] === 'number' ? r['Consistencia máx'] : 0.4) ? 'tj-neg' : 'tj-pos');
+      const rf = (reglasDeFirma(r['Firma']) || {}).fondeada;
+      if (!rf && typeof r['Consistencia actual'] === 'number') row('Consistencia (máx ' + d3.format('.0%')(typeof r['Consistencia máx'] === 'number' ? r['Consistencia máx'] : 0.4) + ')', d3.format('.1%')(r['Consistencia actual']), r['Consistencia actual'] > (typeof r['Consistencia máx'] === 'number' ? r['Consistencia máx'] : 0.4) ? 'tj-neg' : 'tj-pos');
       // Rango de ganancia del próximo día para que el mejor día quede dentro de la consistencia máxima.
       const G = TJ.num(r['Ganancia del ciclo']), B = TJ.num(r['Mejor día del ciclo']), c = typeof r['Consistencia máx'] === 'number' ? r['Consistencia máx'] : 0;
       if (c > 0 && c < 1 && G > 0 && B > 0) {
@@ -1862,9 +1879,24 @@ dash.draw('activas', (el) => {
         card.lastChild.title = note;
       }
       if (r['Retiro']) row('Retiro', String(r['Retiro']).replace(/^Faltan 1 días$/, 'Falta 1 día'));
+      if (rf) {
+        const G2 = TJ.num(r['Ganancia del ciclo']), B2 = TJ.num(r['Mejor día del ciclo']);
+        const desde = String(r['Último retiro'] || '').slice(0, 10), ini = String(r['Fecha de inicio'] || '').slice(0, 10);
+        const ps = dash.data('posiciones');
+        const diasCiclo = ps.status === 'ok' ? d3.rollups(ps.data.filter((x) => x.cuenta === String(r['Cuenta']) && (desde ? x.dia > desde : x.dia >= ini)), (v) => d3.sum(v, (x) => x.pnl), (x) => x.dia) : null;
+        const req = [];
+        if (rf.ganMin) req.push({ok: G2 >= rf.ganMin, l: 'Ganancia del ciclo de ' + TJ.money(rf.ganMin), v: TJ.money(Math.max(0, G2)) + (G2 >= rf.ganMin ? '' : ' · faltan ' + TJ.money(rf.ganMin - G2))});
+        if (rf.cons) { const sh = G2 > 0 && B2 > 0 ? B2 / G2 : null; req.push({ok: sh != null && sh <= rf.cons + 0.0005, l: 'Consistencia de ' + d3.format('.0%')(rf.cons) + ' o menos', v: sh == null ? 'Sin ganancia aún' : d3.format('.1%')(sh)}); }
+        if (rf.dias) { const k = TJ.num(r['Días operados en el ciclo']); req.push({ok: k >= rf.dias, l: rf.dias + ' días operados en el ciclo', v: k + ' de ' + rf.dias}); }
+        if (rf.diasGan) { const k = diasCiclo ? diasCiclo.filter((d) => d[1] >= rf.ganDia).length : 0; req.push({ok: k >= rf.diasGan, l: rf.diasGan + ' días con ' + TJ.money(rf.ganDia) + ' o más', v: diasCiclo ? k + ' de ' + rf.diasGan : '—'}); }
+        if (rf.retiroMin) { req.push({ok: G2 > 0, l: 'Ganancia neta del ciclo positiva', v: TJ.smoney(G2)}); const need = rf.retiroMin / rf.partRetiro; req.push({ok: G2 >= need, l: 'Ganancia para el retiro mínimo de ' + TJ.money(rf.retiroMin), v: TJ.money(Math.max(0, G2)) + ' de ' + TJ.money(need)}); }
+        const faltan = req.filter((q) => !q.ok).length;
+        const hd = document.createElement('div'); hd.className = 'tj-req-h'; hd.textContent = faltan ? 'Para retirar: te ' + (faltan === 1 ? 'falta ' : 'faltan ') + faltan + ' de ' + req.length : 'Ya cumples todo para pedir tu retiro'; if (!faltan) hd.classList.add('tj-pos'); card.append(hd);
+        req.forEach((q) => row((q.ok ? '✓ ' : '○ ') + q.l, q.v, q.ok ? 'tj-pos' : 'tj-neg'));
+      }
       const gmin = TJ.num(r['Ganancia mín ciclo']), dmin = TJ.num(r['Días mínimos']);
-      if (gmin) barra('Ganancia del ciclo: ' + TJ.money(Math.max(0, TJ.num(r['Ganancia del ciclo']))) + ' de ' + TJ.money(gmin) + ' mínimos', TJ.num(r['Ganancia del ciclo']), gmin, 'var(--color-accent)');
-      if (dmin) barra('Días operados: ' + TJ.num(r['Días operados en el ciclo']) + ' de ' + dmin, TJ.num(r['Días operados en el ciclo']), dmin, 'var(--color-accent)');
+      if (!rf && gmin) barra('Ganancia del ciclo: ' + TJ.money(Math.max(0, TJ.num(r['Ganancia del ciclo']))) + ' de ' + TJ.money(gmin) + ' mínimos', TJ.num(r['Ganancia del ciclo']), gmin, 'var(--color-accent)');
+      if (!rf && dmin) barra('Días operados: ' + TJ.num(r['Días operados en el ciclo']) + ' de ' + dmin, TJ.num(r['Días operados en el ciclo']), dmin, 'var(--color-accent)');
     }
     const mll = TJ.num(r['MLL']);
     if (mll && r['Colchón'] !== '' && r['Colchón'] != null) {
