@@ -174,6 +174,8 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tj-fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--color-fg-muted)}
 .tj-in{font:inherit;font-size:14px;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--r);padding:7px 9px;width:100%;box-sizing:border-box}
 .tj-fld .dash-select{max-width:260px}
+textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;field-sizing:content}
+.tj-yn{flex-wrap:wrap}
 .tj-yn{display:inline-flex;gap:16px;font-size:14px;color:var(--color-fg)}
 .tj-yn label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .tj-yn input{accent-color:var(--color-accent)}
@@ -425,17 +427,19 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
         </div>
         <div class="tj-diario" id="diario-dia">
           <h3 class="tj-h3">Tu registro del día</h3>
-          <div class="tj-fld"><span>Plan (antes de operar, según los fundamentales)</span><span class="tj-yn"><label><input type="radio" name="tj-plan" value="Alcista" data-f="plan"> ▲ Alcista: comprar</label><label><input type="radio" name="tj-plan" value="Bajista" data-f="plan"> ▼ Bajista: vender</label></span></div>
-          <label class="tj-fld"><span>Lección (al cerrar)</span><input type="text" class="tj-in" data-f="leccion" maxlength="300" placeholder="Qué te llevas del día"></label>
+          <div class="tj-fld"><span>Plan (antes de operar, según los fundamentales)</span><span class="tj-yn"><label><input type="radio" name="tj-plan" value="Alcista" data-f="plan"> ▲ Alcista: comprar</label><label><input type="radio" name="tj-plan" value="Bajista" data-f="plan"> ▼ Bajista: vender</label><label><input type="radio" name="tj-plan" value="Mixto" data-f="plan"> ◆ Mixto: pocos contratos</label></span></div>
+          <label class="tj-fld"><span>Lección (al cerrar)</span><textarea class="tj-in" data-f="leccion" rows="2" placeholder="Qué te llevas del día"></textarea></label>
           <label class="tj-fld"><span>Emoción</span><select class="dash-select" data-f="emocion" aria-label="Emoción"><option value="">Elegir…</option><option value="Tranquilo">Tranquilo</option><option value="FOMO">FOMO</option><option value="Revancha">Revancha</option><option value="Ansioso">Ansioso</option><option value="Confiado">Confiado</option></select></label>
-          <label class="tj-fld"><span>Por qué (opcional)</span><input type="text" class="tj-in" data-f="emocion_por" maxlength="300" placeholder="Por qué te sentiste así"></label>
+          <label class="tj-fld"><span>Por qué (opcional)</span><textarea class="tj-in" data-f="emocion_por" rows="2" placeholder="Por qué te sentiste así"></textarea></label>
           <div class="tj-diario-foot">
             <button type="button" class="tj-btn" data-guardar>Guardar</button>
             <span class="tj-note" data-msg="dirty" hidden>Tienes cambios sin guardar.</span>
             <span class="tj-note" data-msg="ok" hidden>Guardado.</span>
+            <span class="tj-note" data-msg="ok-sheet" hidden>Guardado en tu Sheet: lo ves en todos tus equipos.</span>
+            <span class="tj-note" data-msg="ok-local" hidden>Guardado solo en este navegador: tu script todavía no acepta el registro.</span>
             <span class="tj-note" data-msg="err" hidden>No se guardó. Vuelve a intentarlo.</span>
           </div>
-          <p class="tj-note">Lo que guardas queda en este navegador.</p>
+          <p class="tj-note">Lo que guardas se copia a la pestaña Registro de tu Sheet, y así lo ves en todos tus equipos. Si tu script todavía no tiene esa parte, queda solo en este navegador.</p>
         </div>
       </div>
     </div>
@@ -1665,12 +1669,42 @@ function regSheet() {
     const o = {};
     const uniq = (c) => Array.from(new Set(rows.map((r) => String(r[c] == null ? '' : r[c]).trim()).filter(Boolean))).join(' · ');
     const sesgo = rows.map((r) => String(r['Sesgo'] || '').trim().toLowerCase()).find(Boolean) || '';
-    o.plan = sesgo.startsWith('alc') ? 'Alcista' : sesgo.startsWith('baj') ? 'Bajista' : '';
+    o.plan = sesgo.startsWith('alc') ? 'Alcista' : sesgo.startsWith('baj') ? 'Bajista' : sesgo.startsWith('mix') ? 'Mixto' : '';
     o.leccion = uniq('Lección');
     o.emocion = (rows.map((r) => String(r['Emoción'] || '').trim()).find(Boolean)) || '';
     if (o.plan || o.leccion || o.emocion) m.set(dia, o);
   });
   return m;
+}
+// Sincroniza con tu script de Google (acción "registro"): lee y guarda en la pestaña Registro del Sheet.
+// Si el script todavía no tiene esa parte, todo sigue funcionando solo con este navegador.
+const regConn = () => { try { const c = JSON.parse(localStorage.getItem('diario.conexion') || 'null'); return c && c.url && c.key ? c : null; } catch (e) { return null; } };
+let regEstado = 'pendiente';
+async function regPost(cuerpo) {
+  const c = regConn();
+  if (!c) throw new Error('sin conexión');
+  const r = await fetch(c.url, {method: 'POST', redirect: 'follow', body: JSON.stringify(Object.assign({k: c.key}, cuerpo))});
+  const j = await r.json();
+  if (!j || !j.ok || !Array.isArray(j.filas)) throw new Error('el script no acepta el registro');
+  return j.filas;
+}
+const regNuevo = (a, b) => String((a && a.actualizado) || '') > String((b && b.actualizado) || '');
+function regUnir(filas) {
+  const loc = regLocal(), subir = [];
+  const remoto = {};
+  filas.forEach((f) => { if (f && /^\d{4}-\d{2}-\d{2}$/.test(String(f.dia || ''))) remoto[f.dia] = {plan: f.plan || '', leccion: f.leccion || '', emocion: f.emocion || '', emocion_por: f.emocion_por || '', actualizado: f.actualizado || ''}; });
+  Object.keys(remoto).forEach((d) => { if (!loc[d] || regNuevo(remoto[d], loc[d])) loc[d] = remoto[d]; });
+  Object.keys(loc).forEach((d) => { if (!remoto[d] || regNuevo(loc[d], remoto[d])) subir.push(Object.assign({dia: d}, loc[d])); });
+  try { localStorage.setItem(REG_KEY, JSON.stringify(loc)); } catch (e) {}
+  return subir;
+}
+async function regSincronizar() {
+  try {
+    const subir = regUnir(await regPost({accion: 'registro'}));
+    if (subir.length) regUnir(await regPost({accion: 'registro', filas: subir}));
+    regEstado = 'ok';
+  } catch (e) { console.warn('Registro del día: ' + e.message); regEstado = 'local'; }
+  dash.setParams({});
 }
 const registros = () => { const loc = regLocal(); const sh = regSheet(); return {get: (dia) => loc[dia] || sh.get(dia) || null}; };
 // En pantallas angostas cada monto se muestra corto (+$1.6k), y el completo queda en el detalle del día.
@@ -1727,11 +1761,12 @@ dash.draw('cal', (el) => {
 let tjDia = null, tjDirty = false, tjSnap = '';
 const tjCampos = () => document.querySelectorAll('#diario-dia [data-f]');
 const tjMsg = (which) => document.querySelectorAll('#diario-dia [data-msg]').forEach((m) => { m.hidden = m.dataset.msg !== which; });
+const tjAlto = (el) => { if (el.tagName !== 'TEXTAREA') return; el.style.height = 'auto'; el.style.height = Math.max(38, el.scrollHeight + 2) + 'px'; };
 function tjLlenar(n) {
   tjCampos().forEach((el) => {
     if (el === document.activeElement) return;
     const v = n && typeof n[el.dataset.f] === 'string' ? n[el.dataset.f] : '';
-    if (el.type === 'radio') el.checked = el.value === v; else el.value = v;
+    if (el.type === 'radio') el.checked = el.value === v; else { el.value = v; tjAlto(el); }
   });
 }
 function tjLeer() {
@@ -1744,6 +1779,7 @@ function tjLeer() {
   return row;
 }
 dash.onData(() => {
+  if (regEstado === 'pendiente') { regEstado = 'cargando'; regSincronizar(); }
   const dia = TJ.params().dia || null;
   const n = dia ? registros().get(dia) : null;
   const snap = JSON.stringify(n || {});
@@ -1751,7 +1787,7 @@ dash.onData(() => {
   if (!tjDirty && snap !== tjSnap) { tjSnap = snap; tjLlenar(n); }
 });
 tjCampos().forEach((el) => {
-  const marcar = () => { tjDirty = true; tjMsg('dirty'); };
+  const marcar = () => { tjDirty = true; tjMsg('dirty'); tjAlto(el); };
   el.addEventListener('input', marcar);
   el.addEventListener('change', marcar);
 });
@@ -1765,7 +1801,12 @@ document.querySelectorAll('#diario-dia [data-guardar]').forEach((b) => b.addEven
   if (ok) { tjDirty = false; tjSnap = JSON.stringify(row); }
   tjMsg(ok ? 'ok' : 'err');
   dash.setParams({});
+  if (!ok) return;
+  regPost({accion: 'registro', filas: [Object.assign({dia}, row)]})
+    .then((filas) => { regUnir(filas); regEstado = 'ok'; if (tjDia === dia && !tjDirty) tjMsg('ok-sheet'); })
+    .catch(() => { regEstado = 'local'; if (tjDia === dia && !tjDirty) tjMsg('ok-local'); });
 }));
+window.addEventListener('resize', () => document.querySelectorAll('#diario-dia textarea').forEach(tjAlto));
 const dayPos = () => { const p = TJ.params(); const t = TJ.posiciones(); return t && p.dia ? t.filter((x) => x.dia === p.dia).sort((a, b) => d3.ascending(a.entrada_lima, b.entrada_lima)) : null; };
 dash.draw('det-title', (el) => {
   const p = TJ.params();
