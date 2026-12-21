@@ -161,6 +161,7 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tj-calnav{display:flex;align-items:center;gap:8px}
 .tj-calnav button{border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:var(--r);width:32px;height:32px;cursor:pointer}
 .tj-calmonth{min-width:130px;text-align:center;font-weight:600}
+.tj-caltotal{min-width:92px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tj-calhead,.tj-calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.1fr);gap:5px}
 .tj-calhead div{font-size:12px;color:var(--color-fg-muted);padding:0 4px}
 .tj-day{position:relative;text-align:left;min-height:74px;padding:7px;border-radius:var(--r);border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);display:flex;flex-direction:column;gap:2px;cursor:default;overflow:hidden}
@@ -407,6 +408,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
         <div class="tj-calnav">
           <button type="button" data-mes="-1" aria-label="Mes anterior">‹</button>
           <span class="tj-calmonth" data-draw="mes-label">—</span>
+          <span class="tj-caltotal" data-draw="mes-total" title="Total del mes">—</span>
           <button type="button" data-mes="1" aria-label="Mes siguiente">›</button>
         </div>
       </div>
@@ -1712,6 +1714,15 @@ const calFill = (el, full, shortTxt) => { const f = document.createElement('span
 dash.draw('mes-label', (el) => {
   const d = TJ.parseDay(TJ.curMonth() + '-01');
   el.textContent = TJ.MESES[d.getUTCMonth()].replace(/^./, (c) => c.toUpperCase()) + ' ' + d.getUTCFullYear();
+});
+// Total del mes visible, con los mismos filtros que el calendario.
+dash.draw('mes-total', (el) => {
+  const mes = TJ.curMonth();
+  const t = (TJ.posiciones() || []).filter((x) => String(x.dia).slice(0, 7) === mes);
+  const total = d3.sum(t, (x) => x.pnl);
+  el.className = 'tj-caltotal' + (t.length ? (total >= 0 ? ' tj-pos' : ' tj-neg') : '');
+  el.textContent = t.length ? TJ.smoney(total) : '—';
+  el.title = t.length ? 'Total del mes: ' + TJ.posTxt(t.length) : 'Sin posiciones este mes';
 });
 dash.draw('cal', (el) => {
   const t = TJ.posiciones();
