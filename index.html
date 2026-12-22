@@ -83,6 +83,15 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tabs a[aria-current] svg{stroke:var(--color-accent)}
 .tab-t{display:block;font-size:14px;font-weight:600;line-height:1.3}
 .tab-s{display:block;font-size:12px;font-weight:400;color:var(--color-fg-muted);line-height:1.35;margin-top:1px}
+.frases{display:flex;flex-direction:column;gap:18px;margin:10px 8px 0;padding:18px 4px 0;border-top:1px solid var(--color-border-line)}
+.frase{border-left:3px solid var(--c);padding-left:12px}
+.frase b{display:block;font-size:15.5px;font-weight:700;line-height:1.3;letter-spacing:-.01em;color:var(--color-fg);text-wrap:balance}
+.frase span{display:block;margin-top:4px;font-size:12.5px;line-height:1.45;color:var(--color-fg-muted)}
+.frase i{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.frases-abajo{display:none;margin:0;padding:18px 4px 4px}
+.shell.oculta .frases-abajo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:899px){.frases-abajo,.shell.oculta .frases-abajo{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
+@media(max-height:640px){.frases{gap:12px}.side .frase span{display:none}}
 .top-l{display:flex;align-items:center;gap:12px;min-width:0}
 /* Menú para celular, ventanas angostas y barra lateral oculta */
 .tabbar{display:none;gap:4px;position:sticky;top:0;z-index:6;background:var(--color-bg);margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--color-border-line)}
@@ -444,6 +453,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
       <a href="#disciplina" data-tab="disciplina"><svg class="ic" aria-hidden="true"><use href="#i-disciplina"/></svg><span><span class="tab-t">Disciplina</span><span class="tab-s">Reglas, contratos y horario</span></span></a>
       <a href="#negocio" data-tab="negocio"><svg class="ic" aria-hidden="true"><use href="#i-negocio"/></svg><span><span class="tab-t">Negocio</span><span class="tab-s">Inversión, retiros y firmas</span></span></a>
     </nav>
+    <div class="frases" data-draw="frases" role="note" aria-label="Frases para recordar"></div>
   </aside>
 
 <main class="tj">
@@ -553,6 +563,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
       </div>
     </div>
     </div>
+    <div class="frases frases-abajo" data-draw="frases"></div>
   </section>
 
   <!-- 2 · Rendimiento -->
@@ -2098,6 +2109,24 @@ function cuadroRegistro(box, cual) {
 }
 cuadroRegistro(document.querySelector('[data-registro="hoy"]'), TJ.diaRegistro);
 cuadroRegistro(document.querySelector('[data-registro="dia"]'), () => TJ.params().dia || null);
+// Frases bajo el menú. Los montos salen del diario completo, sin filtros.
+dash.calcTotal('resumen_total', 'resumen');
+dash.calcTotal('embudo_total', 'embudo');
+dash.draw('frases', (box) => {
+  const r = TJ.row0('resumen_total') || {}, e = TJ.row0('embudo_total') || {}, m0 = (v) => (v < 0 ? '-$' : '+$') + d3.format(',.0f')(Math.abs(v));
+  const costo = e.costo_medio ? '$' + d3.format(',.0f')(e.costo_medio) : null;
+  const gana = r.dentro_pnl > 0 && r.dentro_pnl > r.fuera_pnl;
+  const monto = (v) => { const x = document.createElement('i'); x.className = v > 0 ? 'tj-pos' : 'tj-neg'; x.textContent = m0(v); return x; };
+  const F = [
+    ['var(--color-ok)', gana ? 'Cuando respetas tu horario, ganas.' : 'Tu única ventaja es tu plan.', gana && r.fuera ? ['Dentro: ', monto(r.dentro_pnl), ' · Fuera: ', monto(r.fuera_pnl)] : ['Respétalo aunque hoy no provoque.']],
+    ['var(--color-accent)', costo ? 'Perdiste ' + costo + ', no $1,000.' : 'Perdiste lo que pagaste, no $1,000.', ['Una evaluación cuesta lo que pagaste, no el saldo. Respira.']],
+    ['var(--color-warn)', 'Perder con reglas es parte del plan.', ['Romperlas es lo que sale caro.']],
+  ];
+  box.replaceChildren(...F.map(([c, t, sub]) => {
+    const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
+    d.className = 'frase'; d.style.setProperty('--c', c); b.textContent = t; s.append(...sub); d.append(b, s); return d;
+  }));
+});
 dash.draw('hoy-fecha', (el) => {
   const dia = document.querySelector('[data-registro="hoy"]').dataset.dia || TJ.diaRegistro(), s = dash.data('posiciones');
   const t = s.status === 'ok' ? s.data.filter((x) => x.dia === dia) : [];
