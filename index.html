@@ -155,7 +155,9 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .med-h{font-size:13px;font-weight:600;color:var(--color-fg-muted);margin:4px 0 -2px}
 #contratos .tj-link{align-self:center;padding:4px 0}
 #contratos-detalle{scroll-margin-top:84px}
-#detalle-dia .tj-table th,#detalle-dia .tj-table td{padding-left:6px;padding-right:6px}
+#detalle-dia .tj-table{font-size:12.5px}
+#detalle-dia .tj-table th,#detalle-dia .tj-table td{padding-left:4px;padding-right:4px}
+#detalle-dia{padding:12px}
 #contratos .tj-cards.k3 .tj-card{padding:9px 12px}
 #contratos .tj-card-v{font-size:19px}
 #detalle-dia .tj-reglas{white-space:normal;min-width:112px}
@@ -207,18 +209,41 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tj-calmes{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.25}
 .tj-caltotal{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tj-calgrid{display:grid;grid-template-columns:repeat(var(--dias,5),minmax(0,1fr)) minmax(0,1.1fr);gap:6px}
-.cal-marco{display:grid;gap:16px 28px;align-items:start}
 .cal-res{display:none}
+@media(min-width:900px){.cal-res{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:13px}}
+.cal-res div{display:flex;flex-direction:column;line-height:1.35}
+.cal-res span{color:var(--color-fg-muted);font-size:12px}
+.cal-res b{font-weight:600;font-variant-numeric:tabular-nums}
+/* Cada cuadro a la medida de su contenido: las tarjetas se reparten el ancho en vez de estirarse */
+.hoy{display:flex;flex-direction:column;gap:16px}
+.par{display:grid;gap:16px}
+.reglas-marco,.moda-marco{display:grid;gap:16px 36px;align-items:start}
+@media(min-width:1380px){
+  .hoy{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(340px,1fr);grid-template-areas:"cuentas lado" "cal lado";grid-template-rows:auto 1fr;align-items:start}
+  #cuentas{grid-area:cuentas}#calendario{grid-area:cal}
+  .hoy .grid-hoy{grid-area:lado;grid-template-columns:minmax(0,1fr);grid-template-areas:"plan" "dinero" "contratos"}
+  .hoy .tj-cards.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1180px){
+  .par{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reglas-marco{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
+  .moda-marco{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}
+  .fases-marco{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+}
+.par .fun-r{grid-template-columns:150px minmax(0,1fr)}
+.par .med .kv{padding:7px 0}
+.par .med .kv b{display:flex;flex-direction:row-reverse;align-items:baseline;gap:12px}
 /* Tu horario: el cuadro por horas al lado de los dos totales */
 .hor-marco{display:grid;gap:16px 28px}
 .hor-marco .tj-h3{margin-bottom:10px}
 .hor-res .tj-card{border-left:3px solid var(--c);justify-content:center}
 .hor-in{--c:var(--color-ok)}.hor-out{--c:var(--color-bad)}
-@media(min-width:1100px){.hor-marco{grid-template-columns:minmax(0,2.7fr) minmax(210px,1fr)}.hor-marco > :last-child{order:-1}.tj-cards.hor-res{grid-template-columns:minmax(0,1fr);margin-top:56px}}
-@media(min-width:1100px){.cal-marco{grid-template-columns:minmax(0,2.7fr) minmax(210px,1fr)}.cal-res{display:block}}
-.cal-res .kv{font-size:13.5px;padding:9px 0}
-.cal-dias{display:flex;gap:3px;height:8px;margin:10px 0 6px}
-.cal-dias i{display:block;border-radius:4px;min-width:4px}
+@media(min-width:1180px){.hor-marco{grid-template-columns:minmax(0,2.7fr) minmax(210px,1fr)}.hor-marco > :last-child{order:-1}.tj-cards.hor-res{grid-template-columns:minmax(0,1fr);margin-top:56px}}
+#lugar-calendario .dash-select{max-width:200px}
+@media(max-width:700px){.par .med .kv b{display:block}}
+.par .tj-fold .tj-table th,.par .tj-fold .tj-table td{padding-left:5px;padding-right:5px}
+.par .tj-table td.tj-wrap{min-width:170px}
+@media(max-width:560px){.par .fun-r{grid-template-columns:120px minmax(0,1fr)}}
 [data-draw=cal]{display:flex;flex-direction:column;gap:5px;container:tjcal / inline-size}
 .tj-calgrid .tj-cab{font-size:12px;color:var(--color-fg-muted);padding:0 4px}
 .tj-day{position:relative;text-align:left;min-height:66px;padding:7px 10px;border-radius:var(--r);border:1px solid transparent;background:color-mix(in srgb,var(--color-tile) 55%,var(--color-panel));color:var(--color-fg);display:flex;flex-direction:column;justify-content:flex-start;gap:1px;line-height:1.35;cursor:default;overflow:hidden;transition:transform .12s ease,border-color .12s ease}
@@ -256,6 +281,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
 .tj-day.tj-wk.tj-up,.tj-day.tj-wk.tj-down{background:none;border-color:var(--color-border-line);border-left:3px solid var(--c)}
 .tj-day.tj-wk:empty{border-color:transparent}
 .tj-short{display:none}
+@container tjcal (max-width:660px){.tj-dp{font-size:13px}.tj-day{padding:7px 8px}}
 @container tjcal (max-width:620px){
   .tj-day{padding:5px 3px;min-height:60px}
   .tj-full{display:none}
@@ -460,6 +486,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
 
   <!-- 1 · Hoy -->
   <section class="panel" id="p-hoy" aria-labelledby="titulo-pestana">
+    <div class="hoy">
     <div class="card" id="cuentas">
       <div class="card-h"><h2 class="tj-h2">Cuentas activas</h2><span class="tj-note">lo que falta y lo que puedes perder</span></div>
       <div class="tj-acc" data-draw="activas"></div>
@@ -504,10 +531,8 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
         </div>
       </div>
       <div id="lugar-calendario"></div>
-      <div class="cal-marco">
-        <div data-draw="cal"></div>
-        <div class="cal-res" data-draw="cal-res"></div>
-      </div>
+      <div data-draw="cal"></div>
+      <div class="cal-res" data-draw="cal-res"></div>
       <p class="tj-note">Toca un día para ver sus operaciones y su registro. <span class="tj-dotkey"></span>Operaste fuera de tu horario de <span data-draw="ventana">—</span> NY.</p>
       <div class="tj-detail" id="detalle-dia" hidden>
         <div class="tj-detail-top">
@@ -526,6 +551,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
           <div data-registro="dia"></div>
         </div>
       </div>
+    </div>
     </div>
   </section>
 
@@ -569,7 +595,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
     <div class="card" id="fases">
       <div class="card-h"><h2 class="tj-h2">Evaluación vs. fondeada</h2><span class="tj-note">compara siempre las dos etapas; solo cambia con la firma</span></div>
       <p class="tj-lead" data-draw="fases-lead">—</p>
-      <div class="grid-eq">
+      <div class="grid-eq fases-marco">
         <div class="tj-tablewrap" data-draw="fases"></div>
         <div class="pila">
           <div>
@@ -586,15 +612,19 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
 
     <div class="card" id="moda">
       <div class="card-h"><h2 class="tj-h2">Lo que más se repite en tus operaciones</h2></div>
-      <div class="tj-cards">
-        <div class="tj-card"><span class="tj-card-l">Resultado más frecuente</span><span class="tj-card-v tj-sm"><span data-draw="md-desde">—</span> a <span data-draw="md-hasta">—</span></span><span class="tj-card-s"><span data-draw="md-n">—</span> operaciones · <span data-draw="md-pct">—</span></span></div>
-        <div class="tj-card"><span class="tj-card-l">Racha perdedora más larga</span><span class="tj-card-v" data-draw="md-rpm">—</span><span class="tj-card-s">la más frecuente: <span data-draw="md-rpf">—</span></span></div>
-        <div class="tj-card"><span class="tj-card-l">Racha ganadora más larga</span><span class="tj-card-v" data-draw="md-rgm">—</span><span class="tj-card-s">la más frecuente: <span data-draw="md-rgf">—</span></span></div>
-        <div class="tj-card"><span class="tj-card-l">Pérdidas medias hasta el objetivo</span><span class="tj-card-v" data-draw="md-uo">—</span><span class="tj-card-s">objetivo <span data-draw="md-obj">—</span> ÷ <span data-draw="md-pm">—</span></span></div>
-        <div class="tj-card"><span class="tj-card-l">Pérdidas medias hasta perder la cuenta</span><span class="tj-card-v" data-draw="md-ud">—</span><span class="tj-card-s">drawdown <span data-draw="md-dd">—</span> ÷ <span data-draw="md-pm">—</span></span></div>
+      <div class="moda-marco">
+      <div class="kv-list">
+        <div class="kv"><span>Resultado más frecuente</span><b><span><span data-draw="md-desde">—</span> a <span data-draw="md-hasta">—</span></span><small><span data-draw="md-n">—</span> operaciones · <span data-draw="md-pct">—</span></small></b></div>
+        <div class="kv"><span>Racha perdedora más larga</span><b><span data-draw="md-rpm">—</span><small>la más frecuente: <span data-draw="md-rpf">—</span></small></b></div>
+        <div class="kv"><span>Racha ganadora más larga</span><b><span data-draw="md-rgm">—</span><small>la más frecuente: <span data-draw="md-rgf">—</span></small></b></div>
+        <div class="kv"><span>Pérdidas medias hasta el objetivo</span><b><span data-draw="md-uo">—</span><small>objetivo <span data-draw="md-obj">—</span> ÷ <span data-draw="md-pm">—</span></small></b></div>
+        <div class="kv"><span>Pérdidas medias hasta perder la cuenta</span><b><span data-draw="md-ud">—</span><small>drawdown <span data-draw="md-dd">—</span> ÷ <span data-draw="md-pm">—</span></small></b></div>
       </div>
+        <div>
       <h3 class="tj-h3">Cuántas operaciones caen en cada tramo de P&amp;L</h3>
       <div class="tj-chart tj-chart-sm" data-draw="hist"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -602,23 +632,30 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
   <section class="panel" id="p-disciplina" aria-labelledby="titulo-pestana" hidden>
     <div class="card" id="reglas">
       <div class="card-h"><h2 class="tj-h2">Tus reglas</h2><span class="tj-note" data-draw="reglas-dia">—</span></div>
+      <div class="reglas-marco">
+        <div>
       <div class="rules" data-draw="reglas"></div>
       <p class="tj-note">El círculo es tu último día operado; el porcentaje, los días que cumpliste desde el inicio.</p>
+        </div>
+        <div>
       <h3 class="tj-h3">Cuando cumples y cuando no</h3>
-      <div class="tj-cards">
-        <div class="tj-card"><span class="tj-card-l">Días que cumpliste las tres</span><span class="tj-card-v" data-draw="d-pct">—</span><span class="tj-card-s"><span data-draw="d-ok">—</span> de <span data-draw="d-dias">—</span> días operados</span></div>
-        <div class="tj-card"><span class="tj-card-l">Racha actual</span><span class="tj-card-v" data-draw="d-ra">—</span><span class="tj-card-s">la más larga: <span data-draw="d-rm">—</span></span></div>
-        <div class="tj-card"><span class="tj-card-l">Día medio cumpliendo</span><span class="tj-card-v" data-draw="d-avg-ok">—</span><span class="tj-card-s" data-draw="d-avg-ok-n">—</span></div>
-        <div class="tj-card"><span class="tj-card-l">Día medio rompiendo alguna</span><span class="tj-card-v" data-draw="d-avg-bad">—</span><span class="tj-card-s" data-draw="d-avg-bad-n">—</span></div>
-        <div class="tj-card"><span class="tj-card-l">Operaciones que rompieron una regla</span><span class="tj-card-v" data-draw="d-rot-pnl">—</span><span class="tj-card-s"><span data-draw="d-rot-n">—</span> operaciones, sumadas</span></div>
+      <div class="kv-list">
+        <div class="kv"><span>Días que cumpliste las tres</span><b><span data-draw="d-pct">—</span><small><span data-draw="d-ok">—</span> de <span data-draw="d-dias">—</span> días operados</small></b></div>
+        <div class="kv"><span>Racha actual</span><b><span data-draw="d-ra">—</span><small>la más larga: <span data-draw="d-rm">—</span></small></b></div>
+        <div class="kv"><span>Día medio cumpliendo</span><b><span data-draw="d-avg-ok">—</span><small data-draw="d-avg-ok-n">—</small></b></div>
+        <div class="kv"><span>Día medio rompiendo alguna</span><b><span data-draw="d-avg-bad">—</span><small data-draw="d-avg-bad-n">—</small></b></div>
+        <div class="kv"><span>Operaciones que rompieron una regla</span><b><span data-draw="d-rot-pnl">—</span><small><span data-draw="d-rot-n">—</span> operaciones, sumadas</small></b></div>
+      </div>
+        </div>
       </div>
       <p class="tj-note">Las tres reglas son: tu horario, parar tras 3 pérdidas seguidas (por cuenta y por día) y sumar solo a favor. Se miden igual en todo el diario, también en los días anteriores a que te las pusieras.</p>
     </div>
 
+    <div class="par">
     <div class="card" id="contratos-detalle">
       <div class="card-h"><h2 class="tj-h2">¿Te conviene sumar o quitar contratos?</h2></div>
       <p class="tj-lead" data-draw="contratos-lead">—</p>
-      <div class="grid-eq">
+      <div class="pila">
         <div class="med">
           <div class="tj-tablewrap">
             <h3 class="tj-h3">Al sumar contratos</h3>
@@ -648,7 +685,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
     <div class="card" id="cantidad">
       <div class="card-h"><h2 class="tj-h2">¿Con cuántas operaciones al día te va mejor?</h2><span class="tj-note">por cuenta y por día</span></div>
       <p class="tj-lead" data-draw="cantidad-lead">—</p>
-      <div class="grid-eq">
+      <div class="pila">
         <div class="med"><div class="tj-tablewrap">
           <h3 class="tj-h3">Según cuántas hiciste ese día</h3>
           <table class="tj-table">
@@ -665,6 +702,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
         </div></div>
       </div>
       <p class="tj-note">La estrella marca el mejor grupo con al menos 10 casos. En gris, los grupos con menos: todavía no dicen nada seguro.</p>
+    </div>
     </div>
 
     <div class="card" id="horario">
@@ -703,6 +741,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
       <p class="tj-note">Dinero real acumulado. Perder una evaluación te cuesta lo que pagaste por ella, no el saldo de la cuenta.</p>
     </div>
 
+    <div class="par">
     <div class="card" id="embudo">
       <h2 class="tj-h2">De evaluación a retiro</h2>
       <div class="fun" data-draw="embudo-barras"></div>
@@ -726,6 +765,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
       </details>
     </div>
 
+    <div class="pila">
     <div class="card" id="fondeadas">
       <h2 class="tj-h2">Qué frenó tus fondeadas</h2>
       <p class="tj-lead" data-draw="frenos-lead">—</p>
@@ -735,23 +775,13 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
         <div class="tj-fold-body">
           <div class="tj-tablewrap">
             <table class="tj-table">
-              <thead><tr><th>Cuenta</th><th>Inicio</th><th class="tj-r">Días</th><th class="tj-r">Ganancia máxima</th><th>Qué pasó</th></tr></thead>
+              <thead><tr><th>Cuenta</th><th>Inicio</th><th class="tj-r">Días</th><th class="tj-r">Máxima</th><th>Qué pasó</th></tr></thead>
               <tbody data-draw="fond-rows"></tbody>
             </table>
           </div>
-          <p class="tj-note">Se revisa cada día operado con las reglas de su firma. "Ganancia máxima" es el mejor cierre de día que tuvo la cuenta.</p>
+          <p class="tj-note">Se revisa cada día operado con las reglas de su firma. "Máxima" es el mejor cierre de día que tuvo la cuenta.</p>
         </div>
       </details>
-    </div>
-
-    <div class="card" id="firmas">
-      <div class="card-h"><h2 class="tj-h2">Por firma</h2><span class="tj-note">siempre todas</span></div>
-      <div class="tj-tablewrap">
-        <table class="tj-table">
-          <thead><tr><th>Firma y plan</th><th class="tj-r">Pagadas</th><th class="tj-r">Aprobadas</th><th class="tj-r">Fondeadas</th><th class="tj-r">Retiros</th><th class="tj-r">Invertido</th><th class="tj-r">Retirado</th><th class="tj-r">Neto</th><th class="tj-r">ROI</th></tr></thead>
-          <tbody data-draw="firmas-rows"></tbody>
-        </table>
-      </div>
     </div>
 
     <div class="card" id="historial">
@@ -760,7 +790,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
         <div class="tj-fold-body">
           <div class="tj-tablewrap">
             <table class="tj-table">
-              <thead><tr><th>Cuenta</th><th>Etapa</th><th>Fase</th><th>Inicio</th><th class="tj-r">Saldo actual</th><th class="tj-r">Resultado</th></tr></thead>
+              <thead><tr><th>Cuenta</th><th>Fase</th><th>Inicio</th><th class="tj-r">Saldo actual</th><th class="tj-r">Resultado</th></tr></thead>
               <tbody data-draw="hist-rows"></tbody>
             </table>
           </div>
@@ -793,6 +823,19 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
         </div>
       </details>
     </div>
+    </div>
+    </div>
+
+    <div class="card" id="firmas">
+      <div class="card-h"><h2 class="tj-h2">Por firma</h2><span class="tj-note">siempre todas</span></div>
+      <div class="tj-tablewrap">
+        <table class="tj-table">
+          <thead><tr><th>Firma y plan</th><th class="tj-r">Pagadas</th><th class="tj-r">Aprobadas</th><th class="tj-r">Fondeadas</th><th class="tj-r">Retiros</th><th class="tj-r">Invertido</th><th class="tj-r">Retirado</th><th class="tj-r">Neto</th><th class="tj-r">ROI</th></tr></thead>
+          <tbody data-draw="firmas-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
   </section>
 
   <footer class="pie"><button type="button" class="tj-link" id="desconectar">Cambiar conexión con el Sheet</button></footer>
@@ -1336,6 +1379,7 @@ dash.draw('frenos-barras', (box) => {
     b.append(i, n); row.append(l, b); box.append(row);
   });
 });
+const diaCorto = (d) => TJ.dayLabel(d).replace(/ \d\d(\d\d)$/, ' $1');
 const FRENO_TAG = {'Cobró': 'tj-tag-ok', 'Sigue activa': 'tj-tag-acc', 'Cumplía y no retiró': 'tj-tag-warn', 'Consistencia': 'tj-tag-bad', 'Días mínimos': 'tj-tag-bad', 'Sin ganancia mínima': ''};
 dash.draw('fond-rows', (tb) => {
   const s = dash.data('fondeadas');
@@ -1347,7 +1391,7 @@ dash.draw('fond-rows', (tb) => {
     tr.dataset.key = encodeURIComponent(r.cuenta);
     const td = (txt, cls) => { const c = document.createElement('td'); c.textContent = txt; if (cls) c.className = cls; tr.append(c); return c; };
     td(TJ.short(r.cuenta));
-    td(TJ.dayLabel(r.inicio));
+    td(diaCorto(r.inicio));
     td(String(r.dias), 'tj-r');
     td(TJ.smoney(r.ganancia_max), 'tj-r ' + sgnCls(r.ganancia_max));
     const c = td('', 'tj-wrap');
@@ -1818,7 +1862,7 @@ dash.draw('hist', (el) => {
   el.replaceChildren();
   if (!s.data.length) { TJ.note(el, 'Sin operaciones con este filtro.'); return; }
   const bins = s.data;
-  const W = Math.max(280, el.clientWidth), H = 220;
+  const W = Math.max(280, el.clientWidth), H = W > 560 ? 300 : 220;
   const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
     .attr('aria-label', 'Cuántas operaciones caen en cada tramo de P&L; la barra resaltada es el resultado más frecuente');
   const y = d3.scaleLinear().domain([0, d3.max(bins, (b) => b.posiciones) || 1]).nice();
@@ -1986,26 +2030,21 @@ dash.draw('cal', (el) => {
     grid.append(w);
   }
 });
-// Resumen del mes visible, al costado del calendario en computadora.
+// Resumen del mes visible, bajo el calendario en computadora.
 dash.draw('cal-res', (el) => {
   const mes = TJ.curMonth(), h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const D = Array.from(TJ.byDay((TJ.posiciones() || []).filter((x) => x.dia.slice(0, 7) === mes)), ([dia, v]) => ({dia, pnl: v.pnl, n: v.n}));
-  el.replaceChildren(h('h3', 'tj-h3', 'Resumen del mes'));
-  if (!D.length) { el.append(h('p', 'tj-note', 'Sin operaciones este mes.')); return; }
-  const g = D.filter((d) => d.pnl > 0).length, l = D.filter((d) => d.pnl < 0).length;
-  const barra = h('div', 'cal-dias');
-  [[g, 'var(--color-ok)'], [l, 'var(--color-bad)']].forEach(([k, c]) => { if (k) { const i = h('i'); i.style.flex = k; i.style.background = c; barra.append(i); } });
-  barra.setAttribute('aria-hidden', 'true');
-  const lista = h('div', 'kv-list');
-  const fila = (lab, val, cls, sub) => { const f = h('div', 'kv'), b = h('b'); b.append(h('span', cls || '', val)); if (sub) b.append(h('small', '', sub)); f.append(h('span', '', lab), b); lista.append(f); };
+  el.replaceChildren();
+  if (!D.length) return;
+  const g = D.filter((d) => d.pnl > 0).length;
+  const fila = (lab, val, cls) => { const d = h('div'); d.append(h('span', '', lab), h('b', cls || '', val)); el.append(d); };
   const color = (v) => (v > 0 ? 'tj-pos' : v < 0 ? 'tj-neg' : ''), corta = (dia) => TJ.dayLabel(dia).replace(/ \d{4}$/, '');
   const mejor = d3.greatest(D, (d) => d.pnl), peor = d3.least(D, (d) => d.pnl), media = d3.mean(D, (d) => d.pnl);
   fila('Días ganados', g + ' de ' + D.length);
   fila('Operaciones', String(d3.sum(D, (d) => d.n)));
   fila('Media por día', TJ.smoney(media), color(media));
-  fila('Mejor día', TJ.smoney(mejor.pnl), color(mejor.pnl), corta(mejor.dia));
-  fila('Peor día', TJ.smoney(peor.pnl), color(peor.pnl), corta(peor.dia));
-  el.append(barra, lista);
+  fila('Mejor día, ' + corta(mejor.dia), TJ.smoney(mejor.pnl), color(mejor.pnl));
+  fila('Peor día, ' + corta(peor.dia), TJ.smoney(peor.pnl), color(peor.pnl));
 });
 // Cuadro del registro. Hay dos: el de hoy, que se puede escribir antes de operar, y el del día elegido en el calendario.
 const regAlto = (el) => { if (el.tagName !== 'TEXTAREA' || !el.offsetParent) return; el.style.height = 'auto'; el.style.height = Math.max(38, el.scrollHeight + 2) + 'px'; };
@@ -2095,7 +2134,7 @@ dash.draw('det-rows', (tb) => {
     if (!rs.length) { const ok = document.createElement('span'); ok.className = 'tj-tag tj-tag-ok'; ok.textContent = 'Cumple'; c2.append(ok); }
     rs.forEach((k) => { const b = document.createElement('span'); b.className = 'tj-tag tj-tag-bad'; b.textContent = NOMBRE[k] || k; b.style.margin = '1px 4px 1px 0'; c2.append(b); });
     td(x.dir, x.dir === 'Largo' ? 'tj-pos' : 'tj-neg');
-    td(String(x.contratos) + (x.inst === 'MNQ' ? '' : ' ' + x.inst) + (x.parciales > 1 ? ' (' + x.parciales + ' salidas)' : ''), 'tj-r');
+    td(String(x.contratos) + (x.inst === 'MNQ' ? '' : ' ' + x.inst) + (x.parciales > 1 ? ' (' + x.parciales + ' sal.)' : ''), 'tj-r');
     td(TJ.f2(x.precio_entrada), 'tj-r');
     td(TJ.f2(x.precio_salida), 'tj-r');
     td(x.duracion_min == null ? '' : x.duracion_min + ' min', 'tj-r');
@@ -2205,7 +2244,7 @@ dash.draw('hist-rows', (tb) => {
     tr.dataset.key = encodeURIComponent(String(r['Cuenta']));
     const td = (txt, cls) => { const c = document.createElement('td'); c.textContent = txt; if (cls) c.className = cls; tr.append(c); };
     const res = TJ.num(r['Saldo actual']) - TJ.num(r['Saldo inicial']);
-    td(String(r['Cuenta'])); td(String(r['Etapa'] || '')); td(String(r['Fase'] || '')); td(String(r['Fecha de inicio'] || ''));
+    td(String(r['Cuenta']).replace(/ \(challenge\)$/, ' eval.').replace(/ \(fondeada\)$/, ' fond.')); td(String(r['Fase'] || '')); td(diaCorto(r['Fecha de inicio']));
     td(TJ.money(TJ.num(r['Saldo actual'])), 'tj-r'); td(TJ.smoney(res), 'tj-r ' + (res >= 0 ? 'tj-pos' : 'tj-neg'));
     tb.append(tr);
   });
