@@ -330,7 +330,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
 .tj-bar i{display:block;height:100%;background:var(--color-ok);border-radius:4px}
 .tj-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
 .tj-row span:first-child{color:var(--color-fg-muted)}
-.tj-acc{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.tj-acc{align-items:start;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
 .tj-acc .tj-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .tj-acc .tj-card-v{font-size:20px}
 .cta-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -340,6 +340,12 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
 .cta-b{border-top:1px solid var(--color-border-line);margin-top:6px;padding-top:10px;display:flex;flex-direction:column;gap:6px}
 .cta-t{font-size:13px;color:var(--color-fg-muted)}
 .cta-f{font-size:16px;font-weight:650;line-height:1.35;font-variant-numeric:tabular-nums}
+.margen{margin-top:4px;padding:11px 12px;border-radius:var(--r);background:var(--color-accent-bg);display:flex;flex-direction:column;gap:7px}
+.margen-t{font-size:13px;font-weight:600}
+.margen-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.margen-2 div{display:flex;flex-direction:column;line-height:1.3}
+.margen-2 span{font-size:12px;color:var(--color-fg-muted)}
+.margen-2 b{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
 .req{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:start;font-size:13px;font-variant-numeric:tabular-nums}
 .req i{font-style:normal;color:var(--color-fg-muted)}
 .req.ok i,.req.ok b{color:var(--color-ok)}
@@ -2207,6 +2213,19 @@ function metaCuenta(r, posiciones) {
   if (min) req.push({ok: hechos >= min, l: min + ' ' + texto, v: hechos + ' de ' + min});
   return {ev, G, B, cons, base, meta, porCons: porCons > base, falta, min, hechos, dias, titulo, tope, req, listo: !falta && !dias};
 }
+// Cuánto ganar por día para cumplir la consistencia; null si la cuenta no tiene esa regla o ya cumplió.
+// Con un solo día por delante: mínimo = lo que falta para la meta; máximo = lo más que puede ganar sin que ese día pase del límite.
+// Con más días: lo que falta repartido entre ellos y el tope que no sube la meta.
+function margenDia(m) {
+  if (!m || !m.cons || m.listo || (m.ev && !m.falta)) return null;
+  const abajo = (v) => Math.floor(v * 100 + 1e-6) / 100, arriba = (v) => Math.ceil(v * 100 - 1e-6) / 100;
+  if (m.dias <= 1) {
+    const max = abajo(Math.max(m.B, m.cons * Math.max(0, m.G) / (1 - m.cons)));
+    if (max > 0 && m.falta <= max) return {dias: 1, min: m.falta, max};
+  }
+  const dias = Math.max(2, m.dias, Math.ceil(m.falta / m.tope - 1e-6));
+  return {dias, min: arriba(m.falta / dias), max: abajo(m.tope)};
+}
 dash.draw('activas', (el) => {
   const s = dash.data('cuentas'), ps = dash.data('posiciones');
   if (s.status !== 'ok') { TJ.placeholder(el, 'cuentas'); return; }
@@ -2232,8 +2251,15 @@ dash.draw('activas', (el) => {
       b.append(h('div', 'cta-f' + (m.listo || r['Fase'] === 'En revisión' ? ' tj-pos' : ''), m.titulo));
       barra(b, 'Ganancia' + (m.ev ? '' : ' del ciclo'), TJ.money(Math.max(0, m.G)) + ' de ' + TJ.money(m.meta), m.G / m.meta, m.falta ? 'var(--color-accent)' : 'var(--color-ok)');
       m.req.forEach((q) => { const f = h('div', 'req' + (q.ok ? ' ok' : '')); f.append(h('i', '', q.ok ? '✓' : '○'), h('span', '', q.l), h('b', '', q.v)); b.append(f); });
-      if (m.falta && m.porCons) b.append(h('p', 'tj-note', 'La meta es ' + TJ.money(m.meta) + ' porque tu mejor día (' + TJ.money(m.B) + ') no puede pasar del ' + d3.format('.0%')(m.cons) + '. Si un día ganas más de ' + TJ.money(m.tope) + ', la meta sube.'));
-      else if (!m.listo && m.tope) b.append(h('p', 'tj-note', 'Si un día ganas más de ' + TJ.money(m.tope) + ', la meta sube por la consistencia.'));
+      const g = r['Fase'] === 'En revisión' ? null : margenDia(m);
+      if (g) {
+        const pc = d3.format('.0%')(m.cons), caja = h('div', 'margen'), par = h('div', 'margen-2');
+        caja.append(h('div', 'margen-t', g.dias === 1 ? 'Cuánto ganar en tu próximo día' : 'Cuánto ganar por día, en ' + g.dias + ' días'));
+        [['Mínimo', g.min > 0 ? TJ.money(g.min) : 'Cualquier ganancia'], ['Máximo', TJ.money(g.max)]].forEach(([l, v]) => { const x = h('div'); x.append(h('span', '', l), h('b', '', v)); par.append(x); });
+        const dias = ps.status === 'ok' ? ps.data.filter((x) => x.cuenta === String(r['Cuenta'])).map((x) => x.dia) : [];
+        caja.append(par, h('p', 'tj-note', (g.dias === 1 ? 'Dentro de ese margen ya puedes pedir ' + (m.ev ? 'tu aprobación' : 'tu retiro') + '. Si te pasas, no pierdes la cuenta, pero necesitarás más días.' : 'Si un día pasas del máximo, la meta sube.') + ' Regla del ' + pc + (dias.length ? ', con lo cargado hasta el ' + TJ.dayLabel(d3.max(dias)).replace(/ \d{4}$/, '') : '') + '.'));
+        b.append(caja);
+      }
       card.append(b);
     }
     // Colchón: el del Sheet; en evaluación el Sheet no lo trae y se calcula con el pico de cierre.
