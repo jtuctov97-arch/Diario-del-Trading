@@ -151,8 +151,7 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tj-note b{color:var(--color-fg);font-weight:600;font-variant-numeric:tabular-nums}
 .grid-2{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px}
 .grid-eq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
-.grid-hoy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-@media(max-width:899px){.grid-2,.grid-eq,.grid-hoy{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:899px){.grid-2,.grid-eq{grid-template-columns:minmax(0,1fr)}}
 .tj-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .tj-cards.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tj-cards.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -170,6 +169,7 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 #detalle-dia{padding:12px}
 #contratos .tj-cards.k3 .tj-card{padding:9px 12px}
 #contratos .tj-card-v{font-size:19px}
+@media(min-width:900px) and (max-width:1379px){#contratos .med{display:grid;grid-template:auto auto / repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:8px 24px}}
 #detalle-dia .tj-reglas{white-space:normal;min-width:112px}
 #detalle-dia td .tj-sub{margin-top:0;font-size:11.5px}
 #detalle-dia .tj-tag{font-size:11px;padding:2px 7px}
@@ -237,8 +237,7 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
   .cal-res div:last-child{border:0;padding-bottom:0}
   .cal-res span{font-size:13.5px}.cal-res b{font-size:14.5px}
   #cuentas{grid-area:cuentas}#calendario{grid-area:cal}
-  .hoy .grid-hoy{grid-area:lado;grid-template-columns:minmax(0,1fr)}
-  .hoy .tj-cards.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #contratos{grid-area:lado}
 }
 @media(min-width:1180px){
   .par{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -514,26 +513,15 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
       <div class="tj-acc" data-draw="activas"></div>
     </div>
 
-    <div class="grid-hoy">
-        <div class="card" id="dinero">
-          <div class="card-h"><h2 class="tj-h2">Tu dinero</h2><span class="tj-note">compras y resets contra retiros</span></div>
-          <div class="tj-cards k4">
-            <div class="tj-card"><span class="tj-card-l">Invertido</span><span class="tj-card-v" data-draw="m-inv">—</span></div>
-            <div class="tj-card"><span class="tj-card-l">Retirado</span><span class="tj-card-v" data-draw="m-ret">—</span></div>
-            <div class="tj-card"><span class="tj-card-l">Neto</span><span class="tj-card-v" data-draw="m-net">—</span></div>
-            <div class="tj-card"><span class="tj-card-l">ROI</span><span class="tj-card-v" data-draw="m-roi">—</span></div>
-          </div>
-        </div>
-        <div class="card" id="contratos">
-          <div class="card-h"><h2 class="tj-h2">Sumar y quitar contratos</h2><a class="tj-link" href="#disciplina" id="ver-contratos">Ver detalle</a></div>
-          <div class="med">
-            <h3 class="med-h">Al sumar</h3>
-            <div class="tj-cards k3" data-draw="med-sumar"></div>
-            <h3 class="med-h">Al quitar</h3>
-            <div class="tj-cards k3" data-draw="med-quitar"></div>
-          </div>
-          <p class="tj-note">Resultado medio por operación, con todo tu diario.</p>
-        </div>
+    <div class="card" id="contratos">
+      <div class="card-h"><h2 class="tj-h2">Sumar y quitar contratos</h2><a class="tj-link" href="#disciplina" id="ver-contratos">Ver detalle</a></div>
+      <div class="med">
+        <h3 class="med-h">Al sumar</h3>
+        <div class="tj-cards k3" data-draw="med-sumar"></div>
+        <h3 class="med-h">Al quitar</h3>
+        <div class="tj-cards k3" data-draw="med-quitar"></div>
+      </div>
+      <p class="tj-note">Resultado medio por operación, con todo tu diario.</p>
     </div>
 
     <div class="card" id="calendario">
@@ -598,7 +586,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
           <span data-serie="Fondeada"><i class="tj-sw" data-sw="1"></i>Fondeadas</span>
         </div>
         <div class="tj-chart" data-draw="equity"></div>
-        <p class="tj-note">Es lo ganado o perdido dentro de las cuentas, no tu dinero. Tu dinero real está en Hoy y en Negocio.</p>
+        <p class="tj-note">Es lo ganado o perdido dentro de las cuentas, no tu dinero. Tu dinero real está en Negocio.</p>
       </div>
       <div class="card" id="kpis">
         <div class="card-h"><h2 class="tj-h2">Estadísticas</h2></div>
@@ -748,6 +736,16 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
 
   <!-- 4 · Negocio -->
   <section class="panel" id="p-negocio" aria-labelledby="titulo-pestana" hidden>
+    <div class="card" id="dinero">
+      <div class="card-h"><h2 class="tj-h2">Tu dinero</h2><span class="tj-note">compras y resets contra retiros</span></div>
+      <div class="tj-cards k4">
+        <div class="tj-card"><span class="tj-card-l">Invertido</span><span class="tj-card-v" data-draw="m-inv">—</span></div>
+        <div class="tj-card"><span class="tj-card-l">Retirado</span><span class="tj-card-v" data-draw="m-ret">—</span></div>
+        <div class="tj-card"><span class="tj-card-l">Neto</span><span class="tj-card-v" data-draw="m-net">—</span></div>
+        <div class="tj-card"><span class="tj-card-l">ROI</span><span class="tj-card-v" data-draw="m-roi">—</span></div>
+      </div>
+    </div>
+
     <div class="card" id="recuperacion">
       <div class="hero">
         <div>
@@ -1350,12 +1348,11 @@ const fieldDraw = (name, source, field, fmt, color) => dash.draw(name, (el) => {
 // Encabezado
 fieldDraw('ultimo', 'actualizacion', 'ultimo_dato', 'dia');
 
-// Dinero real, con todo el diario
-dash.calcTotal('dinero_total', 'dinero');
-fieldDraw('m-inv', 'dinero_total', 'invertido', 'usd');
-fieldDraw('m-ret', 'dinero_total', 'retirado', 'usd');
-fieldDraw('m-net', 'dinero_total', 'neto', 'susd', 'sign');
-fieldDraw('m-roi', 'dinero_total', 'roi', 'spct', 'sign');
+// Dinero real, con la firma elegida en Negocio
+fieldDraw('m-inv', 'dinero', 'invertido', 'usd');
+fieldDraw('m-ret', 'dinero', 'retirado', 'usd');
+fieldDraw('m-net', 'dinero', 'neto', 'susd', 'sign');
+fieldDraw('m-roi', 'dinero', 'roi', 'spct', 'sign');
 
 // Embudo
 [['e-cmed', 'costo_medio', 'usd'], ['e-rmed', 'retiro_medio', 'usd'], ['e-be', 'equilibrio', 'pct']].forEach(([name, field, f]) => fieldDraw(name, 'embudo', field, f));
