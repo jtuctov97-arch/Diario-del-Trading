@@ -154,9 +154,7 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 @media(max-width:899px){.grid-2,.grid-eq{grid-template-columns:minmax(0,1fr)}}
 .tj-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .tj-cards.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.tj-cards.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:700px){.tj-cards.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.tj-cards:not(.k2):not(.k3):not(.k4){grid-template-columns:repeat(2,minmax(0,1fr))}.tj-cards:not(.k2):not(.k3):not(.k4) > .tj-card:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:560px){.tj-cards:not(.k2):not(.k3){grid-template-columns:repeat(2,minmax(0,1fr))}.tj-cards:not(.k2):not(.k3) > .tj-card:last-child:nth-child(odd){grid-column:1/-1}}
 .tj-cards.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:700px){.tj-cards.k3{gap:8px}.tj-cards.k3 .tj-card{padding:10px}.tj-cards.k3 .tj-card-v{font-size:20px}}
 .med{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -400,11 +398,31 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
 @media(max-width:375px){.hor-res .tj-card-v{font-size:19px}.hm .cell b{font-size:10px;letter-spacing:-.05em}}
 
 /* Negocio */
-.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
-.hero h2{margin:0;font-weight:400}
-.hero-v{font-size:52px;font-weight:650;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.meter{height:12px;border-radius:6px;background:var(--color-tile);overflow:hidden}
-.meter i{display:block;height:100%;border-radius:6px;background:var(--color-accent);width:0}
+/* Tu dinero */
+.din{display:grid;gap:20px}
+.din-neto{display:flex;flex-direction:column;gap:8px;min-width:0}
+.din-v{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:clamp(36px,10vw,50px);font-weight:650;line-height:1.05;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.din-roi{font-size:14px;font-weight:600;letter-spacing:0;line-height:1.3;padding:5px 11px;border-radius:999px;background:var(--color-tile);color:var(--color-fg-muted)}
+.din-roi.ok{background:var(--color-ok-bg);color:var(--color-ok)}
+.din-roi.mal{background:var(--color-bad-bg);color:var(--color-bad)}
+.din-txt{margin:0;color:var(--color-fg-muted);font-size:14px;max-width:46ch}
+.din-barras{display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0}
+.din-b-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.din-b-h b{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}
+.din-b-r{height:14px;border-radius:7px;background:var(--color-tile);overflow:hidden;margin:5px 0 6px}
+.din-b-r i{display:block;height:100%;border-radius:7px}
+.din-b small,.din-datos small{font-size:12.5px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.din-datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;border-block:1px solid var(--color-border-line);padding:16px 0;margin:6px 0}
+.din-datos > div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.din-datos span{font-size:12.5px;color:var(--color-fg-muted)}
+.din-datos b{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.din-graf{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(min-width:900px){
+  .din{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:center}
+  .din-datos{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+  .din-datos > div + div{border-left:1px solid var(--color-border-line);padding-left:20px}
+  .din-datos > div{padding-right:14px}
+}
 .fun{display:flex;flex-direction:column;gap:8px}
 .fun-r{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
 .fun-r > span{color:var(--color-fg-muted)}
@@ -737,30 +755,26 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
   <!-- 4 · Negocio -->
   <section class="panel" id="p-negocio" aria-labelledby="titulo-pestana" hidden>
     <div class="card" id="dinero">
-      <div class="card-h"><h2 class="tj-h2">Tu dinero</h2><span class="tj-note">compras y resets contra retiros</span></div>
-      <div class="tj-cards k4">
-        <div class="tj-card"><span class="tj-card-l">Invertido</span><span class="tj-card-v" data-draw="m-inv">—</span></div>
-        <div class="tj-card"><span class="tj-card-l">Retirado</span><span class="tj-card-v" data-draw="m-ret">—</span></div>
-        <div class="tj-card"><span class="tj-card-l">Neto</span><span class="tj-card-v" data-draw="m-net">—</span></div>
-        <div class="tj-card"><span class="tj-card-l">ROI</span><span class="tj-card-v" data-draw="m-roi">—</span></div>
-      </div>
-    </div>
-
-    <div class="card" id="recuperacion">
-      <div class="hero">
-        <div>
-          <h2 class="tj-card-l">Recuperación de la inversión</h2>
-          <div class="hero-v" data-draw="rec-v">—</div>
-          <p class="tj-note" data-draw="rec-txt">—</p>
+      <div class="din">
+        <div class="din-neto">
+          <h2 class="tj-h2">Tu dinero</h2>
+          <div class="din-v"><span data-draw="m-net">—</span><b class="din-roi" data-draw="m-roi" hidden></b></div>
+          <p class="din-txt" data-draw="din-txt">—</p>
         </div>
-        <div class="tj-legend" id="caja-leyenda">
-          <span><i class="tj-sw" data-sw="0"></i>Invertido</span>
-          <span><i class="tj-sw" data-sw="1"></i>Retirado</span>
-          <span><i class="tj-sw" data-sw="2"></i>Neto</span>
-        </div>
+        <div class="din-barras" data-draw="din-barras"></div>
       </div>
-      <div class="meter" role="img" data-draw="rec-bar"><i></i></div>
-      <div class="tj-chart" id="caja" data-draw="caja"></div>
+      <div class="din-datos" data-draw="din-datos"></div>
+      <div class="din-graf">
+        <div class="card-h">
+          <h3 class="tj-h3">Cómo ha ido cambiando</h3>
+          <div class="tj-legend" id="caja-leyenda">
+            <span><i class="tj-sw" data-sw="0"></i>Invertido</span>
+            <span><i class="tj-sw" data-sw="1"></i>Retirado</span>
+            <span><i class="tj-sw" data-sw="2"></i>Neto</span>
+          </div>
+        </div>
+        <div class="tj-chart" id="caja" data-draw="caja"></div>
+      </div>
       <p class="tj-note">Dinero real acumulado. Perder una evaluación te cuesta lo que pagaste por ella, no el saldo de la cuenta.</p>
     </div>
 
@@ -1141,6 +1155,9 @@ dash.calc('dinero', {
       roi: inv ? r1((ret - inv) / inv * 100) : null,
       recuperado: inv ? r1(ret / inv * 100) : null,
       retiros: m.filter((r) => r['Tipo'] === 'Retiro').length,
+      compras: m.filter((r) => r['Tipo'] === 'Compra de evaluación').length,
+      resets: m.filter((r) => r['Tipo'] === 'Reset').length,
+      gasto_resets: r2(d3.sum(m.filter((r) => r['Tipo'] === 'Reset'), (r) => n(r['Inversión']))),
     }];
   },
 });
@@ -1347,12 +1364,6 @@ const fieldDraw = (name, source, field, fmt, color) => dash.draw(name, (el) => {
 
 // Encabezado
 fieldDraw('ultimo', 'actualizacion', 'ultimo_dato', 'dia');
-
-// Dinero real, con la firma elegida en Negocio
-fieldDraw('m-inv', 'dinero', 'invertido', 'usd');
-fieldDraw('m-ret', 'dinero', 'retirado', 'usd');
-fieldDraw('m-net', 'dinero', 'neto', 'susd', 'sign');
-fieldDraw('m-roi', 'dinero', 'roi', 'spct', 'sign');
 
 // Embudo
 [['e-cmed', 'costo_medio', 'usd'], ['e-rmed', 'retiro_medio', 'usd'], ['e-be', 'equilibrio', 'pct']].forEach(([name, field, f]) => fieldDraw(name, 'embudo', field, f));
@@ -2643,17 +2654,54 @@ dash.draw('heatmap', (box) => {
 });
 
 // ——— Negocio ———
-dash.draw('rec-v', (e) => { const r = TJ.row0('dinero'); e.textContent = r && r.recuperado != null ? Math.round(r.recuperado) + '%' : '—'; });
-dash.draw('rec-txt', (e) => {
-  const r = TJ.row0('dinero');
-  if (!r || r.recuperado == null) { e.textContent = '—'; return; }
-  e.textContent = TJ.money(r.retirado) + ' retirados de ' + TJ.money(r.invertido) + ' invertidos · ' + (r.neto < 0 ? 'faltan ' + TJ.money(-r.neto) + ' para quedar en cero' : 'ya recuperaste todo y vas ' + TJ.smoney(r.neto));
+// Tu dinero: neto, invertido contra retirado y datos sueltos, con la firma elegida.
+fieldDraw('m-net', 'dinero', 'neto', 'susd', 'sign');
+dash.draw('m-roi', (e) => {
+  const r = TJ.row0('dinero'), v = r ? r.roi : null;
+  e.hidden = v == null;
+  e.textContent = v == null ? '' : FMT.spct(v) + ' ROI';
+  e.className = 'din-roi ' + (v > 0 ? 'ok' : v < 0 ? 'mal' : '');
 });
-dash.draw('rec-bar', (e) => {
+dash.draw('din-txt', (e) => {
   const r = TJ.row0('dinero');
-  const v = r && r.recuperado != null ? Math.max(0, Math.min(100, r.recuperado)) : 0;
-  const i = e.querySelector('i'); if (i) { i.style.width = v + '%'; i.style.background = r && r.neto >= 0 ? 'var(--color-ok)' : 'var(--color-accent)'; }
-  e.setAttribute('aria-label', 'Recuperado ' + Math.round(v) + '% de lo invertido');
+  if (!r) { e.textContent = '—'; return; }
+  if (!r.invertido && !r.retirado) { e.textContent = 'Sin movimientos con este filtro.'; return; }
+  if (r.neto >= 0) { e.textContent = r.neto ? 'Ya recuperaste todo lo invertido. Esto es ganancia.' : 'Recuperaste justo lo invertido.'; return; }
+  const medio = r.retiros ? r.retirado / r.retiros : 0;
+  if (!medio) { e.textContent = 'Es lo que falta para recuperar lo invertido. Todavía no hay retiros.'; return; }
+  const faltan = Math.ceil(-r.neto / medio);
+  e.textContent = 'Si no pagas más cuentas, ' + (faltan === 1 ? 'un retiro' : faltan + ' retiros') + ' como tu promedio (' + TJ.money(medio) + ') ' + (faltan === 1 ? 'cubre' : 'cubren') + ' lo que falta.';
+});
+dash.draw('din-barras', (box) => {
+  const r = TJ.row0('dinero');
+  if (!r) { TJ.placeholder(box, 'dinero'); return; }
+  const {el} = NUEVO, max = Math.max(r.invertido, r.retirado), num = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+  box.replaceChildren(...[
+    ['Invertido', r.invertido, num(r.compras, 'evaluación', 'evaluaciones') + ' · ' + num(r.resets, 'reset', 'resets')],
+    ['Retirado', r.retirado, num(r.retiros, 'retiro', 'retiros') + (r.recuperado == null ? '' : ' · recuperaste el ' + Math.round(r.recuperado) + '%')],
+  ].map(([lab, v, det], i) => {
+    const f = el('div', 'din-b'), cab = el('div', 'din-b-h'), barra = el('div', 'din-b-r'), relleno = el('i');
+    cab.append(el('span', '', lab), el('b', '', TJ.money(v)));
+    relleno.style.width = (max ? v / max * 100 : 0) + '%';
+    relleno.style.background = dash.colors[i];
+    barra.append(relleno);
+    f.append(cab, barra, el('small', '', det));
+    return f;
+  }));
+});
+dash.draw('din-datos', (box) => {
+  const r = TJ.row0('dinero'), s = dash.data('dinero_dia');
+  if (!r || s.status !== 'ok' || !Array.isArray(s.data)) { box.replaceChildren(); return; }
+  const {el} = NUEVO, dias = s.data, ym = TJ.hoy().slice(0, 7);
+  const mes = dias.filter((d) => d.fecha.slice(0, 7) === ym), inv = d3.sum(mes, (d) => d.invertido_dia), ret = d3.sum(mes, (d) => d.retirado_dia);
+  const ultimo = dias.filter((d) => d.retirado_dia > 0).pop(), bajo = d3.least(dias, (d) => d.neto_acum);
+  const neto = Math.round((ret - inv) * 100) / 100;
+  box.replaceChildren(...[
+    ['Este mes', TJ.smoney(neto), TJ.money(inv) + ' invertidos · ' + TJ.money(ret) + ' retirados', sgnCls(neto)],
+    ['Último retiro', ultimo ? TJ.money(ultimo.retirado_dia) : '—', ultimo ? TJ.dayLabel(ultimo.fecha) : 'todavía ninguno', ''],
+    ['Tu punto más bajo', bajo && bajo.neto_acum < 0 ? TJ.smoney(bajo.neto_acum) : '—', bajo && bajo.neto_acum < 0 ? TJ.dayLabel(bajo.fecha) : 'nunca estuviste en negativo', ''],
+    ['Gastado en resets', TJ.money(r.gasto_resets), r.invertido ? Math.round(r.gasto_resets / r.invertido * 100) + '% de lo invertido' : '—', ''],
+  ].map(([lab, v, det, cls]) => { const d = el('div'); d.append(el('span', '', lab), el('b', cls, v), el('small', '', det)); return d; }));
 });
 dash.draw('embudo-barras', (box) => {
   const r = TJ.row0('embudo');
