@@ -121,6 +121,17 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tj-cards.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tj-cards.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tj-cards.k6{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.tj-cards.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.tj-cards.k3{gap:8px}.tj-cards.k3 .tj-card{padding:10px}.tj-cards.k3 .tj-card-v{font-size:20px}}
+.med{display:flex;flex-direction:column;gap:8px;min-width:0}
+.med .tj-h3 .tj-note{font-weight:400;margin-left:4px}
+.med-h{font-size:13px;font-weight:600;color:var(--color-fg-muted);margin:6px 0 -4px}
+#contratos .tj-link{align-self:center;padding:4px 0}
+#contratos-detalle{scroll-margin-top:84px}
+#detalle-dia .tj-table th,#detalle-dia .tj-table td{padding-left:6px;padding-right:6px}
+@media(max-width:700px){.med .tj-table{font-size:12.5px}.med .tj-table th,.med .tj-table td{padding-left:3px;padding-right:3px}}
+.med .mini{width:34px}
+@media(max-width:1199px){.med .mini{display:none}}
 .pila{display:flex;flex-direction:column;gap:18px}
 @media(max-width:700px){.tj-cards.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tj-cards .tj-card{background:var(--color-tile);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -362,6 +373,22 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
 
   <!-- 1 · Centro de control -->
   <section class="panel" id="p-control" role="tabpanel" aria-labelledby="tab-control">
+    <div class="card" id="contratos">
+      <div class="card-h"><h2 class="tj-h2">Sumar y quitar contratos</h2><a class="tj-link" href="#disciplina" id="ver-contratos">Ver detalle</a></div>
+      <div class="grid-eq">
+        <div class="med">
+          <h3 class="tj-h3">Al sumar <span class="tj-note">promedio por operación</span></h3>
+          <div class="tj-cards k3" data-draw="med-sumar"></div>
+          <p class="tj-note" data-draw="med-sumar-nota">—</p>
+        </div>
+        <div class="med">
+          <h3 class="tj-h3">Al quitar <span class="tj-note">promedio por operación</span></h3>
+          <div class="tj-cards k3" data-draw="med-quitar"></div>
+          <p class="tj-note" data-draw="med-quitar-nota">—</p>
+        </div>
+      </div>
+    </div>
+
     <div class="tj-cards k4" id="dinero">
       <div class="tj-card"><span class="tj-card-l">Invertido</span><span class="tj-card-v" data-draw="m-inv">—</span><span class="tj-card-s">compras y resets</span></div>
       <div class="tj-card"><span class="tj-card-l">Retirado</span><span class="tj-card-v" data-draw="m-ret">—</span><span class="tj-card-s"><span data-draw="m-nret">—</span> retiros cobrados</span></div>
@@ -488,7 +515,37 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
     <div class="card">
       <div class="card-h"><h2 class="tj-h2">Tus reglas</h2><span class="tj-note" data-draw="reglas-dia">—</span></div>
       <div class="rules" data-draw="reglas"></div>
-      <p class="tj-note">El círculo es el último día operado; el porcentaje, los días (o cuentas) que cumplen desde el inicio. La regla de pérdidas seguidas se cuenta por cuenta y por día. Sigue los filtros.</p>
+      <p class="tj-note">El círculo es el último día operado; el porcentaje, los días (o cuentas) que cumplen desde el inicio. La regla de pérdidas seguidas se cuenta por cuenta y por día. Los días que cumpliste todo y la racha, más abajo, cuentan las dos primeras reglas. Sigue los filtros.</p>
+    </div>
+
+    <div class="card" id="contratos-detalle">
+      <div class="card-h"><h2 class="tj-h2">¿Te conviene sumar o quitar contratos?</h2><span class="tj-note">por operación · sigue los filtros</span></div>
+      <p class="tj-lead" data-draw="contratos-lead">—</p>
+      <div class="grid-eq">
+        <div class="med">
+          <div class="tj-tablewrap">
+            <h3 class="tj-h3">Al sumar contratos</h3>
+            <table class="tj-table">
+              <thead><tr><th>Sumaste</th><th class="tj-r">Veces</th><th class="tj-r">Ganadas</th><th class="tj-r">Media</th><th class="tj-r">Total</th></tr></thead>
+              <tbody data-draw="sumar-rows"></tbody>
+            </table>
+          </div>
+          <h4 class="med-h">Solo los contratos que sumaste</h4>
+          <div class="kv-list" data-draw="sumados"></div>
+        </div>
+        <div class="med">
+          <div class="tj-tablewrap">
+            <h3 class="tj-h3">Al quitar contratos</h3>
+            <table class="tj-table">
+              <thead><tr><th>Quitaste</th><th class="tj-r">Veces</th><th class="tj-r">Ganadas</th><th class="tj-r">Media</th><th class="tj-r">Total</th></tr></thead>
+              <tbody data-draw="quitar-rows"></tbody>
+            </table>
+          </div>
+          <h4 class="med-h">Frente a dejar abiertos esos contratos</h4>
+          <div class="kv-list" data-draw="quitados"></div>
+        </div>
+      </div>
+      <p class="tj-note">Las tablas miran la operación completa: si sumas o quitas a favor ya ibas ganando, y parte de la diferencia viene de ahí. Debajo de cada una está lo que aportaron solo esos contratos. En contra es sumar cuando lo abierto pierde más de 0.02% del precio (unos 5 puntos del Nasdaq) o quitar en pérdida; basta con una vez. La estrella marca el mejor grupo con al menos 10 operaciones.</p>
     </div>
 
     <div class="card" id="cantidad">
@@ -805,6 +862,25 @@ dash.calc('posiciones', {
       entrada: String(r['Entrada']), salida: String(r['Salida'] || r['Entrada']), dir: String(r['Dirección'] || ''), inst: String(r['Instrumento'] || ''),
       qty: n(r['Contratos']), pIn: n(r['Precio entrada']), pOut: n(r['Precio salida']), pnl: n(r['P&L']), com: n(r['Comisión']),
     })).sort((a, b) => d3.ascending(a.cuenta, b.cuenta) || d3.ascending(a.entrada, b.entrada));
+    // Sumar: entrar más contratos con la operación abierta; es en contra si lo abierto pierde más de 0.02% del precio.
+    // Quitar: cerrar una parte y dejar el resto abierto; `frente` compara ese cierre con el precio al que salió el resto.
+    const PUNTO = {NQ: 20, MNQ: 2, GC: 100, MGC: 10};
+    const media = (L, k) => d3.sum(L, (x) => x[k] * x.qty) / d3.sum(L, (x) => x.qty);
+    const movimientos = (g) => {
+      const s = g.dir === 'Largo' ? 1 : -1, sumas = [], quitas = [];
+      const F = g.fills.map((f) => ({...f, ent: TJ.limaMs(f.entrada), sal: TJ.limaMs(f.salida)}));
+      F.forEach((f) => {
+        const antes = F.filter((x) => f.ent - x.ent > 5000 && f.ent < x.sal);
+        if (antes.length) sumas.push({lado: s * (media(antes, 'pIn') - f.pIn) > 0.0002 * f.pIn ? 'contra' : 'favor', qty: f.qty, pnl: f.pnl});
+        const quedan = F.filter((x) => x.ent <= f.sal && x.sal - f.sal > 5000);
+        if (!quedan.length) return;
+        const abiertos = F.filter((x) => x.ent < f.sal && f.sal <= x.sal);
+        quitas.push({lado: s * (f.pOut - media(abiertos.length ? abiertos : [f], 'pIn')) < 0 ? 'contra' : 'favor', qty: f.qty, pnl: f.pnl,
+          frente: s * (f.pOut - media(quedan, 'pOut')) * f.qty * (PUNTO[f.inst] || 0)});
+      });
+      const lado = (m) => (m.some((x) => x.lado === 'contra') ? 'contra' : m.length ? 'favor' : 'nada');
+      return {sumo: lado(sumas), quito: lado(quitas), sumas, quitas};
+    };
     const grupos = [];
     let cur = null;
     fills.forEach((f) => {
@@ -826,6 +902,7 @@ dash.calc('posiciones', {
         precio_salida: r2(qty ? d3.sum(g.fills, (f) => f.pOut * f.qty) / qty : a.pOut),
         pnl: r2(d3.sum(g.fills, (f) => f.pnl)), comision: r2(d3.sum(g.fills, (f) => f.com)),
         duracion_min: isFinite(dur) ? Math.round(dur * 10) / 10 : null,
+        ...movimientos(g),
       };
     });
   },
@@ -1855,11 +1932,11 @@ dash.draw('det-rows', (tb) => {
     const c = td('');
     const tag = document.createElement('span'); tag.className = 'tj-tag ' + (x.fuera ? 'tj-tag-warn' : 'tj-tag-ok'); tag.textContent = x.fuera ? 'Fuera' : 'Dentro'; c.append(tag);
     const dis = TJ.row0('disciplina');
-    const rs = dis && dis._por_id ? (dis._por_id.get(x.id) || []).filter((r) => r === 'r2') : [];
-    const c2 = td('');
-    const NOMBRE = {r2: 'Tras ' + PERDIDAS_SEGUIDAS + ' pérdidas'};
+    const rs = (dis && dis._por_id ? (dis._por_id.get(x.id) || []).filter((r) => r === 'r2') : []).concat(x.sumo === 'contra' ? ['sc'] : []);
+    const c2 = td(''); c2.style.whiteSpace = 'normal';
+    const NOMBRE = {r2: 'Tras ' + PERDIDAS_SEGUIDAS + ' pérdidas', sc: 'Sumó en contra'};
     if (!rs.length) { const ok = document.createElement('span'); ok.className = 'tj-tag tj-tag-ok'; ok.textContent = 'Cumple'; c2.append(ok); }
-    rs.forEach((r, i) => { const b = document.createElement('span'); b.className = 'tj-tag tj-tag-bad'; b.textContent = NOMBRE[r] || r; if (i) b.style.marginLeft = '4px'; c2.append(b); });
+    rs.forEach((r, i) => { const b = document.createElement('span'); b.className = 'tj-tag tj-tag-bad'; b.textContent = NOMBRE[r] || r; b.style.margin = '1px 4px 1px 0'; c2.append(b); });
     tb.append(tr);
   });
 });
@@ -2257,9 +2334,9 @@ dash.calc('disciplina', {
     t.forEach((x) => { if (x.fuera) marca(x, 'rv'); });
     const dias = d3.groups(t, (x) => x.dia).sort((a, b) => d3.ascending(a[0], b[0])).map(([dia, g]) => {
       const rs = g.flatMap((x) => porId.get(x.id) || []);
-      const ok2 = !rs.includes('r2'), okv = !rs.includes('rv');
+      const ok2 = !rs.includes('r2'), okv = !rs.includes('rv'), contra = g.filter((x) => x.sumo === 'contra').length;
       return {dia, pnl: d3.sum(g, (x) => x.pnl), n: g.length, ok2, okv, ok: ok2 && okv,
-        tras2: g.filter((x) => (porId.get(x.id) || []).includes('r2')).length, fuera: g.filter((x) => x.fuera).length};
+        tras2: g.filter((x) => (porId.get(x.id) || []).includes('r2')).length, fuera: g.filter((x) => x.fuera).length, contra, sumo: g.some((x) => x.sumo !== 'nada')};
     });
     // Consistencia: cuentas con ganancia del ciclo cuyo mejor día no pasa el máximo de su firma.
     const cs = cuentas.filter((c) => c['Cuenta'] && (!p.firma || String(c['Firma'] || '') === p.firma) && (!p.etapa || c['Etapa'] === p.etapa) && (!p.cuenta || String(c['Cuenta']) === p.cuenta)
@@ -2277,12 +2354,12 @@ dash.calc('disciplina', {
     const u = dias[dias.length - 1];
     return [{
       dias: dias.length, ok: okD.length, pct_ok: pc((d) => d.ok),
-      pct2: pc((d) => d.ok2), pctv: pc((d) => d.okv),
+      pct2: pc((d) => d.ok2), pctv: pc((d) => d.okv), pcts: pc((d) => !d.contra),
       racha_actual: ra, racha_max: rm,
       avg_ok: okD.length ? r2(d3.mean(okD, (d) => d.pnl)) : null,
       avg_bad: badD.length ? r2(d3.mean(badD, (d) => d.pnl)) : null,
       rotas_n: rotas.length, rotas_pnl: r2(d3.sum(rotas, (x) => x.pnl)),
-      ultimo: u.dia, u_ok2: u.ok2, u_okv: u.okv, u_tras2: u.tras2, u_fuera: u.fuera, u_n: u.n,
+      ultimo: u.dia, u_ok2: u.ok2, u_okv: u.okv, u_tras2: u.tras2, u_fuera: u.fuera, u_n: u.n, u_contra: u.contra, u_sumo: u.sumo,
       cons_total: cs.length, cons_ok: consOk.length,
       cons_pct: cs.length ? r1(consOk.length / cs.length * 100) : null,
       cons_ultima: ultimaCons ? {cuenta: String(ultimaCons['Cuenta']), v: ultimaCons['Consistencia actual'], max: typeof ultimaCons['Consistencia máx'] === 'number' ? ultimaCons['Consistencia máx'] : 0.4} : null,
@@ -2318,6 +2395,7 @@ dash.draw('reglas', (box) => {
   const pos = (k) => k + (k === 1 ? ' posición' : ' posiciones');
   fila(sinDias ? 'na' : r.u_ok2 ? 'ok' : 'bad', 'Parar después de ' + PERDIDAS_SEGUIDAS + ' pérdidas seguidas', sinDias ? 'Sin días con este filtro' : r.u_ok2 ? 'Paraste a tiempo' : 'Seguiste ' + pos(r.u_tras2) + ' más', sinDias ? null : r.pct2);
   fila(sinDias ? 'na' : r.u_okv ? 'ok' : 'bad', 'Operar solo de ' + TJ.VENTANA.desde + ' a ' + TJ.VENTANA.hasta + ' NY', sinDias ? '' : r.u_okv ? 'Todas dentro' : pos(r.u_fuera) + ' fuera', sinDias ? null : r.pctv);
+  fila(sinDias ? 'na' : r.u_contra ? 'bad' : 'ok', 'Sumar contratos solo a favor', sinDias ? '' : r.u_contra ? 'Sumaste en contra en ' + pos(r.u_contra) : r.u_sumo ? 'Solo sumaste a favor' : 'No sumaste contratos', sinDias ? null : r.pcts);
   const cu = r.cons_ultima;
   fila(!cu ? 'na' : cu.v <= cu.max + 0.0005 ? 'ok' : 'bad', 'Mejor día bajo el 40% (consistencia)', cu ? TJ.short(cu.cuenta) + ': ' + d3.format('.0%')(cu.v) + ' (máx. ' + d3.format('.0%')(cu.max) + ')' : 'Sin cuentas con ganancia', r.cons_pct, 'de las cuentas con ganancia');
   fila('na', 'No operar 5 min antes ni después de una noticia roja', 'Se revisa a mano: el Sheet no guarda las noticias', null, '');
@@ -2529,6 +2607,108 @@ dash.draw('orden-rows', (tb) => {
     [TJ.smoney(x.total), 'tj-r ' + sgnCls(x.total)],
   ], r.mejor_orden);
 });
+
+// ——— ¿Te conviene sumar o quitar contratos? ———
+const POCAS_OPS = 10;
+const LADOS = ['favor', 'contra', 'nada'];
+dash.calc('contratos', {
+  inputs: ['posiciones'],
+  fn: (posiciones) => {
+    const p = dash.params() || {};
+    const {r1, r2} = NUEVO;
+    const t = (posiciones || []).filter((x) => (!p.firma || x.firma === p.firma) && (!p.etapa || x.etapa === p.etapa) && (!p.cuenta || x.cuenta === p.cuenta));
+    // La operación completa, según lo que hiciste en ella.
+    const grupos = (campo) => LADOS.map((k) => {
+      const g = t.filter((x) => x[campo] === k), total = d3.sum(g, (x) => x.pnl);
+      return {k, ops: g.length, winrate: g.length ? r1(g.filter((x) => x.pnl > 0).length / g.length * 100) : null, medio: g.length ? r2(total / g.length) : null, total: r2(total)};
+    });
+    // Solo los contratos que se sumaron o se quitaron.
+    const partes = (lista) => Object.fromEntries(['favor', 'contra'].map((k) => {
+      const m = t.flatMap((x) => x[lista]).filter((x) => x.lado === k), q = d3.sum(m, (x) => x.qty), pnl = d3.sum(m, (x) => x.pnl);
+      return [k, {veces: m.length, contratos: q, pnl: r2(pnl), cada_uno: q ? r2(pnl / q) : null, frente: r2(d3.sum(m, (x) => x.frente || 0)), convino: m.filter((x) => x.frente > 0).length}];
+    }));
+    const mejor = (filas) => { const m = d3.greatest(filas.filter((r) => r.ops >= POCAS_OPS), (r) => r.medio); return m ? m.k : null; };
+    const sumar = grupos('sumo'), quitar = grupos('quito');
+    return [{ops: t.length, sumar, quitar, mejor_sumar: mejor(sumar), mejor_quitar: mejor(quitar), sumados: partes('sumas'), quitados: partes('quitas')}];
+  },
+});
+const nVeces = (k) => k + (k === 1 ? ' vez' : ' veces');
+const nContr = (k) => k + (k === 1 ? ' contrato' : ' contratos');
+const fuerte = (txt, cls) => NUEVO.el('b', cls || '', txt);
+const medidor = (nombre, campo, etiquetas) => dash.draw(nombre, (box) => {
+  const r = TJ.row0('contratos'), {el, sm0} = NUEVO;
+  box.replaceChildren();
+  LADOS.forEach((k, i) => {
+    const x = r ? r[campo][i] : {ops: 0}, pocas = x.ops < POCAS_OPS;
+    const c = el('div', 'tj-card');
+    if (x.ops && !pocas && x.medio) c.style.background = x.medio > 0 ? 'var(--color-ok-bg)' : 'var(--color-bad-bg)';
+    c.append(el('span', 'tj-card-l', etiquetas[k]), el('span', 'tj-card-v ' + (pocas ? '' : sgnCls(x.medio)), x.ops ? sm0(x.medio) : '—'));
+    if (x.ops) c.append(el('span', 'tj-card-s', pocas ? 'pocos casos' : Math.round(x.winrate) + '% ganadas'));
+    c.append(el('span', 'tj-card-s', r ? nVeces(x.ops) : ''));
+    box.append(c);
+  });
+});
+medidor('med-sumar', 'sumar', {favor: 'A favor', contra: 'En contra', nada: 'Sin sumar'});
+medidor('med-quitar', 'quitar', {favor: 'A favor', contra: 'En contra', nada: 'Todo junto'});
+dash.draw('med-sumar-nota', (p) => {
+  const r = TJ.row0('contratos');
+  p.replaceChildren();
+  if (!r) { p.textContent = '—'; return; }
+  const {favor: f, contra: c} = r.sumados;
+  if (!f.veces && !c.veces) { p.textContent = 'No sumaste contratos con este filtro.'; return; }
+  p.append('Solo los contratos que sumaste: a favor dejaron ', fuerte(TJ.smoney(f.pnl)), '; en contra, ', fuerte(TJ.smoney(c.pnl)), '.');
+});
+dash.draw('med-quitar-nota', (p) => {
+  const r = TJ.row0('contratos');
+  p.replaceChildren();
+  if (!r) { p.textContent = '—'; return; }
+  const {favor: f, contra: c} = r.quitados;
+  if (!f.veces && !c.veces) { p.textContent = 'No quitaste contratos por partes con este filtro.'; return; }
+  p.append('Frente a dejar abiertos esos contratos: quitar a favor te dejó ', fuerte(TJ.smoney(f.frente)), '; en contra, ', fuerte(TJ.smoney(c.frente)), '.');
+});
+dash.draw('contratos-lead', (p) => {
+  const r = TJ.row0('contratos');
+  p.replaceChildren();
+  if (!r || !r.ops) { p.textContent = r ? 'Sin operaciones con este filtro.' : '—'; return; }
+  const DE = {favor: 'sumando solo a favor', contra: 'sumando en contra', nada: 'sin sumar'};
+  const v = (x) => fuerte(TJ.smoney(x.medio), sgnCls(x.medio));
+  const con = r.sumar.filter((x) => x.ops), m = con.find((x) => x.k === r.mejor_sumar);
+  if (!m) { p.textContent = 'Todavía hay pocas operaciones para comparar.'; return; }
+  p.append('Te va mejor ', fuerte(DE[m.k]), ': en promedio ', v(m), ' por operación y ', fuerte(TJ.pct1(m.winrate)), ' ganadas.');
+  const resto = con.filter((x) => x !== m);
+  resto.forEach((x, i) => { const txt = DE[x.k]; p.append(i ? '; ' : ' ', i ? txt : txt[0].toUpperCase() + txt.slice(1), ', ', v(x)); });
+  if (resto.length) p.append('.');
+});
+const tablaLados = (nombre, campo, mejor, etiquetas) => dash.draw(nombre, (tb) => {
+  const r = TJ.row0('contratos'), {sm0} = NUEVO;
+  if (!r) { tb.replaceChildren(); return; }
+  tablaOps(tb, r[campo].filter((x) => x.ops), (x) => [
+    [etiquetas[x.k] + (x.k === r[mejor] ? ' ★' : '')],
+    [String(x.ops), 'tj-r'],
+    [TJ.pct1(x.winrate), 'tj-r'],
+    [sm0(x.medio), 'tj-r ' + sgnCls(x.medio), x.medio],
+    [sm0(x.total), 'tj-r ' + sgnCls(x.total)],
+  ], r[mejor]);
+});
+tablaLados('sumar-rows', 'sumar', 'mejor_sumar', {favor: 'A favor', contra: 'En contra', nada: 'Sin sumar'});
+tablaLados('quitar-rows', 'quitar', 'mejor_quitar', {favor: 'A favor', contra: 'En contra', nada: 'Todo junto'});
+const partesKv = (nombre, campo, valor, detalle) => dash.draw(nombre, (box) => {
+  const r = TJ.row0('contratos'), {el} = NUEVO;
+  box.replaceChildren();
+  if (!r) return;
+  ['favor', 'contra'].forEach((k) => {
+    const x = r[campo][k], fila = el('div', 'kv'), b = el('b');
+    b.append(el('span', x.veces ? sgnCls(valor(x)) : '', x.veces ? TJ.smoney(valor(x)) : '—'), el('small', '', x.veces ? nContr(x.contratos) + ' · ' + detalle(x) : 'ninguno'));
+    fila.append(el('span', '', k === 'favor' ? 'A favor' : 'En contra'), b);
+    box.append(fila);
+  });
+});
+partesKv('sumados', 'sumados', (x) => x.pnl, (x) => TJ.smoney(x.cada_uno) + ' cada uno');
+partesKv('quitados', 'quitados', (x) => x.frente, (x) => 'te convino ' + x.convino + ' de ' + nVeces(x.veces));
+{
+  const ver = document.getElementById('ver-contratos');
+  ver.addEventListener('click', () => { setTimeout(() => { const d = document.getElementById('contratos-detalle'); if (d) d.scrollIntoView({block: 'start'}); }, 60); });
+}
 </script>
 <script>
 {
