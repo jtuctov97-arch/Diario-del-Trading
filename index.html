@@ -151,9 +151,8 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tj-note b{color:var(--color-fg);font-weight:600;font-variant-numeric:tabular-nums}
 .grid-2{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px}
 .grid-eq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
-.grid-hoy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"plan contratos" "dinero dinero";gap:16px}
-#plan-hoy{grid-area:plan}#dinero{grid-area:dinero}#contratos{grid-area:contratos}
-@media(max-width:899px){.grid-2,.grid-eq,.grid-hoy{grid-template-columns:minmax(0,1fr)}.grid-hoy{grid-template-areas:"plan" "dinero" "contratos"}}
+.grid-hoy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:899px){.grid-2,.grid-eq,.grid-hoy{grid-template-columns:minmax(0,1fr)}}
 .tj-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .tj-cards.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tj-cards.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -220,19 +219,25 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .tj-calmes{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.25}
 .tj-caltotal{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tj-calgrid{display:grid;grid-template-columns:repeat(var(--dias,5),minmax(0,1fr)) minmax(0,1.1fr);gap:6px}
-.cal-res{display:none}
-@media(min-width:900px){.cal-res{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:13px}}
+.cal-res{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:13px}
 .cal-res div{display:flex;flex-direction:column;line-height:1.35}
 .cal-res span{color:var(--color-fg-muted);font-size:12px}
 .cal-res b{font-weight:600;font-variant-numeric:tabular-nums}
+.lado-dia{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media(max-width:899px){#resumen-mes{display:none}}
 /* Cada cuadro a la medida de su contenido: las tarjetas se reparten el ancho en vez de estirarse */
 .hoy{display:flex;flex-direction:column;gap:16px}
 .par{display:grid;gap:16px}
 .reglas-marco,.moda-marco{display:grid;gap:16px 36px;align-items:start}
 @media(min-width:1380px){
-  .hoy{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(340px,1fr);grid-template-areas:"cuentas lado" "cal lado";grid-template-rows:auto 1fr;align-items:start}
+  .hoy{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(340px,1fr);grid-template-areas:"cuentas lado" "cal dia";align-items:start}
+  .lado-dia{grid-area:dia}
+  .cal-res{display:block}
+  .cal-res div{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--color-border-line)}
+  .cal-res div:last-child{border:0;padding-bottom:0}
+  .cal-res span{font-size:13.5px}.cal-res b{font-size:14.5px}
   #cuentas{grid-area:cuentas}#calendario{grid-area:cal}
-  .hoy .grid-hoy{grid-area:lado;grid-template-columns:minmax(0,1fr);grid-template-areas:"plan" "dinero" "contratos"}
+  .hoy .grid-hoy{grid-area:lado;grid-template-columns:minmax(0,1fr)}
   .hoy .tj-cards.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:1180px){
@@ -267,7 +272,6 @@ svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-wid
 /* Más color cuanto mayor es el monto del día frente al mayor del mes */
 .tj-day.tj-up,.tj-day.tj-down{background:color-mix(in srgb,var(--c) var(--i,14%),var(--color-panel));border-color:color-mix(in srgb,var(--c) 38%,var(--color-panel))}
 .tj-day.tj-has.tj-up:hover,.tj-day.tj-has.tj-down:hover{border-color:var(--c)}
-.tj-diario{border-top:1px solid var(--color-border-line);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:10px}
 .reg{display:flex;flex-direction:column;gap:12px}
 .tj-fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--color-fg-muted)}
 .tj-in{font:inherit;font-size:14px;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--r);padding:7px 9px;width:100%;box-sizing:border-box}
@@ -511,10 +515,6 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
     </div>
 
     <div class="grid-hoy">
-      <div class="card" id="plan-hoy">
-        <div class="card-h"><h2 class="tj-h2">Plan y registro</h2><span class="tj-note" data-draw="hoy-fecha">—</span></div>
-        <div data-registro="hoy"></div>
-      </div>
         <div class="card" id="dinero">
           <div class="card-h"><h2 class="tj-h2">Tu dinero</h2><span class="tj-note">compras y resets contra retiros</span></div>
           <div class="tj-cards k4">
@@ -550,8 +550,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
       </div>
       <div id="lugar-calendario"></div>
       <div data-draw="cal"></div>
-      <div class="cal-res" data-draw="cal-res"></div>
-      <p class="tj-note">Toca un día para ver sus operaciones y su registro. <span class="tj-dotkey"></span>Operaste fuera de tu horario de <span data-draw="ventana">—</span> NY.</p>
+      <p class="tj-note">Toca un día para ver sus operaciones y escribir tu plan y registro. <span class="tj-dotkey"></span>Operaste fuera de tu horario de <span data-draw="ventana">—</span> NY.</p>
       <div class="tj-detail" id="detalle-dia" hidden>
         <div class="tj-detail-top">
           <h3 class="tj-h2" data-draw="det-title">—</h3>
@@ -564,10 +563,17 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
             <tbody data-draw="det-rows"></tbody>
           </table>
         </div>
-        <div class="tj-diario">
-          <h3 class="tj-h3">Registro del día</h3>
-          <div data-registro="dia"></div>
-        </div>
+      </div>
+    </div>
+
+    <div class="lado-dia">
+      <div class="card" id="registro-dia" hidden>
+        <div class="card-h"><h2 class="tj-h2">Plan y registro</h2><span class="tj-note" data-draw="reg-fecha">—</span></div>
+        <div data-registro></div>
+      </div>
+      <div class="card" id="resumen-mes">
+        <h2 class="tj-h2">Resumen del mes</h2>
+        <div class="cal-res" data-draw="cal-res"></div>
       </div>
     </div>
     </div>
@@ -1293,7 +1299,7 @@ dash.onData(() => {
   document.querySelectorAll('.tj [data-etapa]').forEach((b) => { const on = (b.dataset.etapa || '') === (p.etapa || ''); b.classList.toggle('tj-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   document.querySelectorAll('.tj [data-gran]').forEach((b) => { const on = b.dataset.gran === (p.gran || 'dia'); b.classList.toggle('tj-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   document.querySelectorAll('.tj [data-serie]').forEach((s) => { s.hidden = !!p.etapa && p.etapa !== s.dataset.serie; });
-  document.querySelectorAll('#detalle-dia').forEach((d) => { d.hidden = !p.dia; });
+  document.querySelectorAll('#detalle-dia, #registro-dia').forEach((d) => { d.hidden = !p.dia; });
   document.getElementById('quitar-filtros').hidden = !(p.firma || (p.tab !== 'negocio' && (p.etapa || p.cuenta)));
   const sim = TJ.row0('simulador');
   document.querySelectorAll('.tj [data-sim]').forEach((r) => { if (document.activeElement !== r && sim && sim.retiro_pct != null) r.value = String(Math.round(sim.retiro_pct)); });
@@ -2028,10 +2034,10 @@ dash.draw('cal', (el) => {
         if (v.fuera) { const dot = document.createElement('i'); dot.className = 'tj-dot'; cell.append(dot); }
         cell.setAttribute('aria-label', key + ': ' + TJ.smoney(v.pnl) + ', ' + TJ.opTxt(v.n) + (v.fuera ? ', ' + v.fuera + ' fuera de tu horario' : ''));
         cell.addEventListener('click', () => dash.setParams({dia: p.dia === key ? null : key}));
-      } else if (inMonth && (escrito || key === today)) {
+      } else if (inMonth && (escrito || key === today || key === TJ.diaRegistro())) {
         // Días sin operaciones: se abren si es hoy o si ya escribiste algo.
         cell.classList.add('tj-has');
-        const dt = document.createElement('span'); dt.className = 'tj-dt'; calFill(dt, escrito ? 'Con registro' : 'Sin operaciones', escrito ? 'Nota' : 'Hoy'); cell.append(dt);
+        const dt = document.createElement('span'); dt.className = 'tj-dt'; calFill(dt, escrito ? 'Con registro' : 'Sin operaciones', escrito ? 'Nota' : key === today ? 'Hoy' : ''); cell.append(dt);
         cell.setAttribute('aria-label', key + ': sin operaciones' + (escrito ? ', con registro' : ''));
         cell.addEventListener('click', () => dash.setParams({dia: p.dia === key ? null : key}));
       } else {
@@ -2049,7 +2055,7 @@ dash.draw('cal', (el) => {
     grid.append(w);
   }
 });
-// Resumen del mes visible, bajo el calendario en computadora.
+// Resumen del mes visible, al costado del calendario en computadora.
 dash.draw('cal-res', (el) => {
   const mes = TJ.curMonth(), h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const D = Array.from(TJ.byDay((TJ.posiciones() || []).filter((x) => x.dia.slice(0, 7) === mes)), ([dia, v]) => ({dia, pnl: v.pnl, n: v.n}));
@@ -2065,13 +2071,13 @@ dash.draw('cal-res', (el) => {
   fila('Mejor día, ' + corta(mejor.dia), TJ.smoney(mejor.pnl), color(mejor.pnl));
   fila('Peor día, ' + corta(peor.dia), TJ.smoney(peor.pnl), color(peor.pnl));
 });
-// Cuadro del registro. Hay dos: el de hoy, que se puede escribir antes de operar, y el del día elegido en el calendario.
-const regAlto = (el) => { if (el.tagName !== 'TEXTAREA' || !el.offsetParent) return; el.style.height = 'auto'; el.style.height = Math.max(38, el.scrollHeight + 2) + 'px'; };
-function cuadroRegistro(box, cual) {
-  const id = box.dataset.registro;
+// Plan y registro del día abierto en el calendario. Lo escrito sin guardar se conserva al cerrar el día o pasar a otro.
+const regAlto = (el) => { if (el.tagName !== 'TEXTAREA' || !el.offsetParent) return; el.style.height = 'auto'; el.style.height = Math.min(340, Math.max(38, el.scrollHeight + 2)) + 'px'; };
+{
+  const box = document.querySelector('[data-registro]'), borradores = new Map();
   box.append(document.getElementById('t-registro').content.cloneNode(true));
   const campos = Array.from(box.querySelectorAll('[data-f]'));
-  campos.forEach((el) => { if (el.type === 'radio') el.name = 'plan-' + id; });
+  campos.forEach((el) => { if (el.type === 'radio') el.name = 'plan-dia'; });
   let actual = null, sucio = false, foto = '';
   const msg = (k) => box.querySelectorAll('[data-msg]').forEach((m) => { m.hidden = m.dataset.msg !== k; });
   const llenar = (n) => campos.forEach((el) => {
@@ -2087,9 +2093,14 @@ function cuadroRegistro(box, cual) {
     return row;
   };
   dash.onData(() => {
-    const dia = cual();
+    const dia = TJ.params().dia || null;
     const n = dia ? registros().get(dia) : null, nueva = JSON.stringify(n || {});
-    if (dia !== actual) { if (sucio && id === 'hoy') return; actual = dia; box.dataset.dia = dia || ''; sucio = false; foto = nueva; llenar(n); msg(null); return; }
+    if (dia !== actual) {
+      if (actual && sucio) borradores.set(actual, leer());
+      const b = borradores.get(dia); borradores.delete(dia);
+      actual = dia; sucio = !!b; foto = nueva; llenar(b || n); msg(b ? 'dirty' : null);
+      return;
+    }
     if (!sucio && nueva !== foto) { foto = nueva; llenar(n); }
     campos.forEach(regAlto);
   });
@@ -2115,13 +2126,7 @@ function cuadroRegistro(box, cual) {
   });
   window.addEventListener('resize', () => campos.forEach(regAlto));
 }
-cuadroRegistro(document.querySelector('[data-registro="hoy"]'), TJ.diaRegistro);
-cuadroRegistro(document.querySelector('[data-registro="dia"]'), () => TJ.params().dia || null);
-dash.draw('hoy-fecha', (el) => {
-  const dia = document.querySelector('[data-registro="hoy"]').dataset.dia || TJ.diaRegistro(), s = dash.data('posiciones');
-  const t = s.status === 'ok' ? s.data.filter((x) => x.dia === dia) : [];
-  el.textContent = TJ.diaLargo(dia) + (dia === TJ.hoy() ? '' : ' (último día de mercado)') + (t.length ? ' · ' + TJ.opTxt(t.length) + ', ' + TJ.smoney(d3.sum(t, (x) => x.pnl)) : '');
-});
+dash.draw('reg-fecha', (el) => { const p = TJ.params(); el.textContent = p.dia ? TJ.diaLargo(p.dia).replace(/ de \d{4}$/, '') : '—'; });
 const dayPos = () => { const p = TJ.params(); const t = TJ.posiciones(); return t && p.dia ? t.filter((x) => x.dia === p.dia).sort((a, b) => d3.ascending(a.entrada_lima, b.entrada_lima)) : null; };
 dash.draw('det-title', (el) => { const p = TJ.params(); el.textContent = p.dia ? TJ.diaLargo(p.dia) : '—'; });
 dash.draw('det-sub', (el) => {
