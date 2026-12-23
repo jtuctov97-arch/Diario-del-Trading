@@ -679,7 +679,7 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
       </div>
         </div>
       </div>
-      <p class="tj-note">Las tres reglas son: tu horario, parar tras 3 pérdidas seguidas (por cuenta y por día) y sumar solo a favor. Se miden igual en todo el diario, también en los días anteriores a que te las pusieras.</p>
+      <p class="tj-note">Las tres reglas son: tu horario, parar tras 3 pérdidas seguidas (por cuenta y por día) y sumar solo a favor. En contra se permite una sola vez por operación: añadir 1 micro cuando tienes 1 abierto. Se miden igual en todo el diario, también en los días anteriores a que te las pusieras.</p>
     </div>
 
     <div class="par">
@@ -1059,7 +1059,7 @@ dash.calc('posiciones', {
       const F = g.fills.map((f) => ({...f, ent: TJ.limaMs(f.entrada), sal: TJ.limaMs(f.salida)}));
       F.forEach((f) => {
         const antes = F.filter((x) => f.ent - x.ent > 5000 && f.ent < x.sal);
-        if (antes.length) sumas.push({lado: s * (media(antes, 'pIn') - f.pIn) > 0.0002 * f.pIn ? 'contra' : 'favor', qty: f.qty, pnl: f.pnl});
+        if (antes.length) sumas.push({lado: s * (media(antes, 'pIn') - f.pIn) > 0.0002 * f.pIn ? 'contra' : 'favor', qty: f.qty, pnl: f.pnl, abiertos: d3.sum(antes, (x) => x.qty), micro: f.inst === 'MNQ'});
         const quedan = F.filter((x) => x.ent <= f.sal && x.sal - f.sal > 5000);
         if (!quedan.length) return;
         const abiertos = F.filter((x) => x.ent < f.sal && f.sal <= x.sal);
@@ -1067,7 +1067,16 @@ dash.calc('posiciones', {
           frente: s * (f.pOut - media(quedan, 'pOut')) * f.qty * (PUNTO[f.inst] || 0)});
       });
       const lado = (m) => (m.some((x) => x.lado === 'contra') ? 'contra' : m.length ? 'favor' : 'nada');
-      return {sumo: lado(sumas), quito: lado(quitas), sumas, quitas};
+      // La regla permite promediar en contra una sola vez y en pequeño: 1 micro más cuando solo hay 1 micro abierto.
+      const enContra = sumas.filter((x) => x.lado === 'contra');
+      const promedio = enContra.length === 1 && enContra[0].micro && enContra[0].qty === 1 && enContra[0].abiertos === 1;
+      return {sumo: lado(sumas), quito: lado(quitas), sumas, quitas, promedio, contra_mal: enContra.length > 0 && !promedio};
+    };
+    // Salidas de verdad: las filas que se cierran juntas (1 s o menos) son una sola, aunque se hayan abierto por separado.
+    const salidas = (L) => {
+      let k = 0, ult = -Infinity;
+      L.map((f) => TJ.limaMs(f.salida)).sort((a, b) => a - b).forEach((m) => { if (m - ult > 1000) k += 1; ult = m; });
+      return k;
     };
     const grupos = [];
     let cur = null;
@@ -1085,7 +1094,7 @@ dash.calc('posiciones', {
         cuenta: g.cuenta, firma: firmaDe.get(g.cuenta) || '', etapa: a.etapa, dia: a.dia,
         entrada_lima: a.entrada, hora_ny: ny ? ny.hm : '', franja: ny ? TJ.franjaDe(ny.min) : '',
         fuera: ny ? (ny.min < TJ.VENTANA_MIN[0] || ny.min >= TJ.VENTANA_MIN[1]) : false,
-        dir: g.dir, inst: a.inst, contratos: qty, parciales: g.fills.length,
+        dir: g.dir, inst: a.inst, contratos: qty, parciales: salidas(g.fills),
         precio_entrada: r2(qty ? d3.sum(g.fills, (f) => f.pIn * f.qty) / qty : a.pIn),
         precio_salida: r2(qty ? d3.sum(g.fills, (f) => f.pOut * f.qty) / qty : a.pOut),
         pnl: r2(d3.sum(g.fills, (f) => f.pnl)), comision: r2(d3.sum(g.fills, (f) => f.com)),
@@ -2160,13 +2169,13 @@ dash.draw('det-rows', (tb) => {
     const ct = td(TJ.short(x.cuenta)), et = document.createElement('small'); et.className = 'tj-sub'; et.textContent = x.etapa === 'Fondeada' ? 'fondeada' : 'evaluación'; ct.append(et);
     td(TJ.smoney(x.pnl), 'tj-r ' + (x.pnl >= 0 ? 'tj-pos' : 'tj-neg'));
     const dis = TJ.row0('disciplina');
-    const NOMBRE = {rv: 'Fuera de horario', r2: 'Tras ' + PERDIDAS_SEGUIDAS + ' pérdidas', sc: 'Sumó en contra'};
+    const NOMBRE = {rv: 'Fuera de horario', r2: 'Tras ' + PERDIDAS_SEGUIDAS + ' pérdidas', sc: 'Sumó en contra de más'};
     const rs = dis && dis._por_id ? dis._por_id.get(x.id) || [] : [];
     const c2 = td('', 'tj-reglas');
     if (!rs.length) { const ok = document.createElement('span'); ok.className = 'tj-tag tj-tag-ok'; ok.textContent = 'Cumple'; c2.append(ok); }
     rs.forEach((k) => { const b = document.createElement('span'); b.className = 'tj-tag tj-tag-bad'; b.textContent = NOMBRE[k] || k; b.style.margin = '1px 4px 1px 0'; c2.append(b); });
     td(x.dir, x.dir === 'Largo' ? 'tj-pos' : 'tj-neg');
-    td(String(x.contratos) + (x.inst === 'MNQ' ? '' : ' ' + x.inst) + (x.parciales > 1 ? ' (' + x.parciales + ' sal.)' : ''), 'tj-r');
+    td(String(x.contratos) + (x.inst === 'MNQ' ? '' : ' ' + x.inst) + (x.parciales > 1 ? ' (' + x.parciales + ' salidas)' : ''), 'tj-r');
     td(TJ.f2(x.precio_entrada), 'tj-r');
     td(TJ.f2(x.precio_salida), 'tj-r');
     td(x.duracion_min == null ? '' : x.duracion_min + ' min', 'tj-r');
@@ -2525,12 +2534,12 @@ dash.calc('disciplina', {
         if (seguidas >= PERDIDAS_SEGUIDAS) cortar = true;
       });
     });
-    t.forEach((x) => { if (x.fuera) marca(x, 'rv'); if (x.sumo === 'contra') marca(x, 'sc'); });
+    t.forEach((x) => { if (x.fuera) marca(x, 'rv'); if (x.contra_mal) marca(x, 'sc'); });
     const dias = d3.groups(t, (x) => x.dia).sort((a, b) => d3.ascending(a[0], b[0])).map(([dia, g]) => {
       const rs = g.flatMap((x) => porId.get(x.id) || []);
-      const ok2 = !rs.includes('r2'), okv = !rs.includes('rv'), contra = g.filter((x) => x.sumo === 'contra').length;
+      const ok2 = !rs.includes('r2'), okv = !rs.includes('rv'), contra = g.filter((x) => x.contra_mal).length;
       return {dia, pnl: d3.sum(g, (x) => x.pnl), n: g.length, ok2, okv, ok: ok2 && okv && !contra,
-        tras2: g.filter((x) => (porId.get(x.id) || []).includes('r2')).length, fuera: g.filter((x) => x.fuera).length, contra, sumo: g.some((x) => x.sumo !== 'nada')};
+        tras2: g.filter((x) => (porId.get(x.id) || []).includes('r2')).length, fuera: g.filter((x) => x.fuera).length, contra, promedio: g.some((x) => x.promedio), sumo: g.some((x) => x.sumo !== 'nada')};
     });
     // Consistencia: solo las cuentas cuya firma la pide en esa etapa, y solo cuando ya se puede juzgar
     // (con un día operado el mejor día siempre es el 100%).
@@ -2557,7 +2566,7 @@ dash.calc('disciplina', {
       avg_ok: okD.length ? r2(d3.mean(okD, (d) => d.pnl)) : null,
       avg_bad: badD.length ? r2(d3.mean(badD, (d) => d.pnl)) : null,
       rotas_n: rotas.length, rotas_pnl: r2(d3.sum(rotas, (x) => x.pnl)),
-      ultimo: u.dia, u_ok2: u.ok2, u_okv: u.okv, u_tras2: u.tras2, u_fuera: u.fuera, u_n: u.n, u_contra: u.contra, u_sumo: u.sumo,
+      ultimo: u.dia, u_ok2: u.ok2, u_okv: u.okv, u_tras2: u.tras2, u_fuera: u.fuera, u_n: u.n, u_contra: u.contra, u_promedio: u.promedio, u_sumo: u.sumo,
       cons: cs, dias_mal: badD.length,
       _por_id: porId,
     }];
@@ -2590,7 +2599,7 @@ dash.draw('reglas', (box) => {
   const sinDias = !r.dias;
   fila(sinDias ? 'na' : r.u_ok2 ? 'ok' : 'bad', 'Parar después de ' + PERDIDAS_SEGUIDAS + ' pérdidas seguidas', sinDias ? 'Sin días con este filtro' : r.u_ok2 ? 'Paraste a tiempo' : 'Hiciste ' + TJ.opTxt(r.u_tras2) + ' más', sinDias ? null : r.pct2);
   fila(sinDias ? 'na' : r.u_okv ? 'ok' : 'bad', 'Operar solo de ' + TJ.VENTANA.desde + ' a ' + TJ.VENTANA.hasta + ' NY', sinDias ? '' : r.u_okv ? 'Todas dentro' : TJ.opTxt(r.u_fuera) + ' fuera', sinDias ? null : r.pctv);
-  fila(sinDias ? 'na' : r.u_contra ? 'bad' : 'ok', 'Sumar contratos solo a favor', sinDias ? '' : r.u_contra ? 'Sumaste en contra en ' + TJ.opTxt(r.u_contra) : r.u_sumo ? 'Solo sumaste a favor' : 'No sumaste contratos', sinDias ? null : r.pcts);
+  fila(sinDias ? 'na' : r.u_contra ? 'bad' : 'ok', 'Sumar a favor; en contra, solo una vez y de 1 a 2 micros', sinDias ? '' : r.u_contra ? 'Sumaste en contra de más en ' + TJ.opTxt(r.u_contra) : r.u_promedio ? 'Promediaste una vez, con 1 micro' : r.u_sumo ? 'Solo sumaste a favor' : 'No sumaste contratos', sinDias ? null : r.pcts);
   const cu = r.cons[0], pc0 = d3.format('.0%'), listas = r.cons.filter((x) => x.lista);
   fila(!cu || !cu.lista ? 'na' : cu.ok ? 'ok' : 'bad', 'Consistencia: tu mejor día dentro del máximo de la firma',
     !cu ? 'Ninguna cuenta con esta regla tiene ganancia ahora' : cu.lista ? cu.cuenta + ': ' + pc0(cu.v) + ' (máx. ' + pc0(cu.max) + ')' : cu.cuenta + ': en curso, ' + pc0(cu.v) + ' con ' + cu.dias + ' de ' + cu.min + ' días',
