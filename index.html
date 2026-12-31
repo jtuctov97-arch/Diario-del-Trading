@@ -423,6 +423,15 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
   .din-datos > div + div{border-left:1px solid var(--color-border-line);padding-left:20px}
   .din-datos > div{padding-right:14px}
 }
+/* Tus retiros */
+.ret{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ret li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--color-border-line)}
+.ret-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--color-ok-bg);color:var(--color-ok);font-weight:650;font-size:14px;font-variant-numeric:tabular-nums}
+.ret li > div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ret b{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+.ret small{font-size:12.5px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.ret .ret-m{text-align:right}
+.ret .ret-m b{font-size:17px}
 .fun{display:flex;flex-direction:column;gap:8px}
 .fun-r{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
 .fun-r > span{color:var(--color-fg-muted)}
@@ -776,6 +785,13 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
         <div class="tj-chart" id="caja" data-draw="caja"></div>
       </div>
       <p class="tj-note">Dinero real acumulado. Perder una evaluación te cuesta lo que pagaste por ella, no el saldo de la cuenta.</p>
+    </div>
+
+    <div class="card" id="retiros">
+      <div class="card-h"><h2 class="tj-h2">Tus retiros</h2><span class="tj-note" data-draw="ret-total"></span></div>
+      <div class="tj-cards k2" data-draw="ret-datos"></div>
+      <ol class="ret" data-draw="ret-lista"></ol>
+      <p class="tj-note">El monto es lo que te llegó, ya descontado el reparto de la firma y la comisión. La fecha es la del día en que lo pediste.</p>
     </div>
 
     <div class="par">
@@ -2711,6 +2727,54 @@ dash.draw('din-datos', (box) => {
     ['Tu punto más bajo', bajo && bajo.neto_acum < 0 ? TJ.smoney(bajo.neto_acum) : '—', bajo && bajo.neto_acum < 0 ? TJ.dayLabel(bajo.fecha) : 'nunca estuviste en negativo', ''],
     ['Gastado en resets', TJ.money(r.gasto_resets), r.invertido ? Math.round(r.gasto_resets / r.invertido * 100) + '% de lo invertido' : '—', ''],
   ].map(([lab, v, det, cls]) => { const d = el('div'); d.append(el('span', '', lab), el('b', cls, v), el('small', '', det)); return d; }));
+});
+// Tus retiros: uno por uno, con fecha, firma, monto y cada cuánto llegan.
+dash.calc('retiros', {
+  inputs: ['movs', 'cuentas'],
+  fn: (movs, cuentas) => {
+    const p = dash.params() || {}, {n, r2} = NUEVO;
+    const firmaDe = new Map(cuentas.map((c) => [String(c['Cuenta']), String(c['Firma'] || '')]));
+    const dia = (r) => String(r['Fecha']).slice(0, 10), entre = (a, b) => d3.utcDay.count(TJ.parseDay(a), TJ.parseDay(b));
+    const ms = movs.filter((r) => r['Movimiento'] && TJ.parseDay(dia(r)) && (!p.firma || firmaDe.get(String(r['Cuenta'])) === p.firma));
+    const inicio = d3.min(ms.filter((r) => n(r['Inversión']) > 0), dia);
+    const rs = ms.filter((r) => r['Tipo'] === 'Retiro').sort((a, b) => d3.ascending(dia(a), dia(b)));
+    return rs.map((r, i) => ({
+      num: i + 1, fecha: dia(r), firma: firmaDe.get(String(r['Cuenta'])) || '', cuenta: String(r['Cuenta']),
+      recibido: r2(n(r['Ingreso'])), monto: r2(n(r['Monto USD'])), comision: r2(n(r['Comisión'])),
+      dias: i ? entre(dia(rs[i - 1]), dia(r)) : inicio && inicio <= dia(r) ? entre(inicio, dia(r)) : null,
+      hace: entre(dia(r), TJ.hoy()),
+    }));
+  },
+});
+const nDias = (n) => n + (n === 1 ? ' día' : ' días');
+const listaRetiros = () => { const s = dash.data('retiros'); return s.status === 'ok' && Array.isArray(s.data) ? s.data : null; };
+dash.draw('ret-total', (e) => {
+  const t = listaRetiros();
+  e.textContent = t && t.length ? t.length + (t.length === 1 ? ' retiro' : ' retiros') + ' · ' + TJ.money(d3.sum(t, (r) => r.recibido)) + ' en total' : '';
+});
+dash.draw('ret-datos', (box) => {
+  const t = listaRetiros(), {el} = NUEVO;
+  box.replaceChildren(); box.hidden = !t || !t.length;
+  if (box.hidden) return;
+  const saltos = t.slice(1).map((r) => r.dias), u = t[t.length - 1];
+  const rango = d3.min(saltos) === d3.max(saltos) ? '' : 'entre ' + d3.min(saltos) + ' y ' + nDias(d3.max(saltos));
+  [
+    ['Retiras cada', saltos.length ? nDias(Math.round(d3.mean(saltos))) : '—', saltos.length ? 'en promedio' + (rango ? ' · ' + rango : '') : 'se calcula desde el segundo retiro'],
+    ['Desde el último', u.hace > 0 ? nDias(u.hace) : 'Hoy', 'fue el ' + TJ.dayLabel(u.fecha)],
+  ].forEach(([lab, v, det]) => { const c = el('div', 'tj-card'); c.append(el('span', 'tj-card-l', lab), el('span', 'tj-card-v', v), el('span', 'tj-card-s', det)); box.append(c); });
+});
+dash.draw('ret-lista', (box) => {
+  const t = listaRetiros(), {el} = NUEVO;
+  if (!t || !t.length) { const li = el('li'); li.style.display = 'block'; TJ.note(li, t ? 'Todavía no hay retiros con este filtro.' : dash.data('retiros').status === 'loading' ? 'Cargando…' : 'No se pudo cargar.'); box.replaceChildren(li); return; }
+  box.replaceChildren(...t.slice().reverse().map((r) => {
+    const li = el('li'), info = el('div'), m = el('div', 'ret-m');
+    info.append(el('b', '', TJ.dayLabel(r.fecha)), el('small', '', (r.firma || '—') + ' · ' + TJ.short(r.cuenta)));
+    if (r.dias != null) info.append(el('small', '', nDias(r.dias) + (r.num === 1 ? ' después de tu primera compra' : ' después del anterior')));
+    m.append(el('b', 'tj-pos', TJ.money(r.recibido)));
+    if (r.comision) m.append(el('small', '', TJ.money(r.monto) + ' − ' + TJ.money(r.comision)));
+    li.append(el('span', 'ret-n', String(r.num)), info, m);
+    return li;
+  }));
 });
 dash.draw('embudo-barras', (box) => {
   const r = TJ.row0('embudo');
