@@ -424,30 +424,35 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
   .din-datos > div{padding-right:14px}
 }
 /* Tus retiros */
-.ret-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:6px 18px}
+.ret-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px}
 .ret-top > div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ret-top b{font-size:clamp(28px,8vw,36px);font-weight:650;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.ret-top small{font-size:12.5px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
-.ret-per{background:var(--color-tile);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.ret-per .tj-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:color-mix(in srgb,var(--color-fg) 7%,transparent)}
-.ret-per .tj-seg button{min-height:38px;font-size:14px}
-.ret-cuerpo{display:grid;gap:14px;min-width:0}
-.ret-cifra{display:flex;flex-direction:column;gap:2px;padding:0 4px;min-width:0}
-.ret-cifra span,.ret-cifra small{font-size:12.5px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
-.ret-cifra b{font-size:26px;font-weight:650;line-height:1.2;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
-.ret-barras{display:flex;gap:4px;overflow-x:auto;min-width:0;scrollbar-width:none}
-.ret-barras::-webkit-scrollbar{display:none}
-.ret-barras button{flex:1 0 46px;max-width:84px;border:0;background:transparent;font:inherit;color:var(--color-fg-muted);cursor:pointer;padding:4px 2px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ret-barras button:first-child{margin-left:auto}.ret-barras button:last-child{margin-right:auto}
-@media(hover:hover){.ret-barras button:hover{background:color-mix(in srgb,var(--color-fg) 5%,transparent)}}
-.ret-barras button:focus-visible{outline-offset:-2px}
-.ret-barras i{height:64px;width:100%;max-width:34px;display:flex;align-items:flex-end}
-.ret-barras i::before{content:'';display:block;width:100%;height:var(--h);min-height:3px;border-radius:6px 6px 2px 2px;background:var(--color-ok);opacity:.38}
-.ret-barras .cero i::before{background:var(--color-border-line);opacity:1}
-.ret-barras [aria-pressed=true]{color:var(--color-fg);font-weight:600}
-.ret-barras [aria-pressed=true] i::before{opacity:1}
-.ret-barras .cero[aria-pressed=true] i::before{background:var(--color-fg-muted)}
-@media(min-width:700px){.ret-per{padding:14px 16px}.ret-per .tj-seg{align-self:flex-start;min-width:330px}.ret-cuerpo{grid-template-columns:minmax(190px,1fr) minmax(0,2fr);align-items:end;gap:24px}}
+.ret-top b{font-size:clamp(19px,5.9vw,34px);font-weight:650;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ret-top small,.ret-ritmo{font-size:12.5px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.ret-ritmo{margin:0}.ret-ritmo:empty{display:none}
+#retiros .tj-card .tj-card-v{font-size:clamp(16px,4.9vw,22px)}
+@media(max-width:560px){#retiros .tj-card{padding:10px 11px}}
+.ret-cal{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ret-cal .tj-calnav{align-self:center}
+.ret-cal .tj-calnav button{width:40px;height:40px;font-size:18px}
+.ret-cal .tj-calnav button:disabled{opacity:.35;cursor:default}
+.ret-cal .tj-calmonth{min-width:90px;font-size:17px}
+.ret-meses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ret-meses .tj-day{font-family:inherit;min-height:68px;padding:7px 9px}
+.ret-meses .tj-dn{font-size:12px;letter-spacing:-.01em;text-transform:capitalize}
+@media(min-width:700px){.ret-meses{grid-template-columns:repeat(4,minmax(0,1fr))}.ret-meses .tj-dp{font-size:17px}}
+@media(min-width:1180px){.ret-meses{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:345px){.ret-top b{font-size:17px}.ret-meses .tj-dp{font-size:13px}.ret-meses .tj-day{padding:7px}}
+.ret-det{gap:12px;scroll-margin-top:80px}
+.ret-det[hidden]{display:none}
+.ret-det-cols{display:grid;gap:16px 36px;align-items:start}
+@media(min-width:900px){.ret-det-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ret-det-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:600;padding-bottom:7px;border-bottom:1px solid var(--color-border-line)}
+.ret-det-h b{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ret-mov{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--color-border-line);font-size:13.5px;font-variant-numeric:tabular-nums}
+.ret-mov:last-child{border-bottom:0;padding-bottom:0}
+.ret-mov > span:first-child{color:var(--color-fg-muted);white-space:nowrap}
+.ret-mov small{display:block;font-size:12px;color:var(--color-fg-muted)}
+.ret-mov b{font-weight:600;white-space:nowrap}
 .ret-fold{interpolate-size:allow-keywords}
 .ret-fold > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--color-border-line);border-radius:var(--r);font-size:14px;font-weight:600;color:var(--color-accent);user-select:none}
 .ret-fold > summary::-webkit-details-marker{display:none}
@@ -825,16 +830,17 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
     <div class="card" id="retiros">
       <h2 class="tj-h2">Tus retiros</h2>
       <div class="ret-top" data-draw="ret-top"></div>
-      <div class="ret-per" id="ret-per">
-        <div class="tj-seg" role="group" aria-label="Ver retiros por">
-          <button type="button" data-ret-per="semana">Semanal</button>
-          <button type="button" data-ret-per="mes">Mensual</button>
-          <button type="button" data-ret-per="anio">Anual</button>
+      <p class="ret-ritmo" data-draw="ret-ritmo"></p>
+      <div class="ret-cal">
+        <div class="tj-cards k2" data-draw="ret-sumas"></div>
+        <div class="tj-calnav">
+          <button type="button" data-ret-anio="-1" aria-label="Año anterior">‹</button>
+          <span class="tj-calmonth" data-draw="ret-anio" aria-live="polite">—</span>
+          <button type="button" data-ret-anio="1" aria-label="Año siguiente">›</button>
         </div>
-        <div class="ret-cuerpo">
-          <div class="ret-cifra" id="ret-cifra" aria-live="polite"></div>
-          <div class="ret-barras" data-draw="ret-barras"></div>
-        </div>
+        <div class="ret-meses" data-draw="ret-meses"></div>
+        <p class="tj-note">Toca un mes para ver sus retiros y lo que invertiste. El monto de cada mes es lo retirado menos lo invertido.</p>
+        <div class="tj-detail ret-det" id="ret-det" hidden></div>
       </div>
       <details class="ret-fold" id="ret-fold">
         <summary><span data-draw="ret-boton">Ver los retiros</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -1022,6 +1028,7 @@ window.dash = (() => {
     // El mismo cálculo con todo el diario, sin los filtros de la página.
     calcTotal: (id, base) => { const c = calcs.get(base); calcs.set(id, {inputs: c.inputs, fn: (...a) => { const g = P; P = {}; try { return c.fn(...a); } finally { P = g; } }}); },
     draw: (name, fn) => { draws.set(name, fn); },
+    redibujar: (name) => { const fn = draws.get(name); if (fn) document.querySelectorAll('[data-draw="' + name + '"]').forEach(fn); },
     onData: (fn) => { handlers.push(fn); },
     loader: () => {},
     params: () => P,
@@ -2799,82 +2806,154 @@ const nDias = (n) => n + (n === 1 ? ' día' : ' días');
 const listaRetiros = () => { const s = dash.data('retiros'); return s.status === 'ok' && Array.isArray(s.data) ? s.data : null; };
 const nRet = (n) => n + (n === 1 ? ' retiro' : ' retiros');
 dash.draw('ret-top', (box) => {
-  const t = listaRetiros(), {el} = NUEVO;
-  if (!t) { TJ.placeholder(box, 'retiros'); return; }
-  const total = el('div'), ritmo = el('div'), saltos = t.slice(1).map((r) => r.dias), u = t[t.length - 1];
-  total.append(el('small', '', 'Total retirado'), el('b', t.length ? 'tj-pos' : '', TJ.money(d3.sum(t, (r) => r.recibido))), el('small', '', t.length ? 'en ' + nRet(t.length) : 'Todavía no hay retiros con este filtro.'));
-  if (saltos.length) {
-    const a = d3.min(saltos), b = d3.max(saltos);
-    ritmo.append(el('small', '', 'Uno cada ' + nDias(Math.round(d3.mean(saltos))) + ' en promedio' + (a === b ? '' : ' (entre ' + a + ' y ' + b + ')')));
-  }
-  if (u) ritmo.append(el('small', '', u.hace > 0 ? 'El último fue hace ' + nDias(u.hace) : 'El último fue hoy'));
-  box.replaceChildren(total, ritmo);
+  const t = listaRetiros(), d = TJ.row0('dinero'), {el} = NUEVO;
+  if (!t || !d) { TJ.placeholder(box, 'retiros'); return; }
+  box.replaceChildren(...[
+    ['Total retirado', TJ.money(d.retirado), d.retirado ? 'tj-pos' : '', t.length ? 'en ' + nRet(t.length) : 'todavía sin retiros'],
+    ['Total neto', TJ.smoney(d.neto), sgnCls(d.neto), 'invertiste ' + TJ.money(d.invertido)],
+  ].map(([lab, v, cls, det]) => { const c = el('div'); c.append(el('small', '', lab), el('b', cls, v), el('small', '', det)); return c; }));
+});
+dash.draw('ret-ritmo', (e) => {
+  const t = listaRetiros() || [], saltos = t.slice(1).map((r) => r.dias), u = t[t.length - 1];
+  e.textContent = !u ? '' : (saltos.length ? 'Un retiro cada ' + nDias(Math.round(d3.mean(saltos))) + ' en promedio · el' : 'El') + ' último fue ' + (u.hace > 0 ? 'hace ' + nDias(u.hace) : 'hoy');
 });
 
-// Retirado por semana (de lunes a domingo), mes o año, en un solo cuadro. Se recuerda la última vista elegida.
-const RET_PER = {
-  semana: {de: d3.utcMonday, corto: (d) => d.getUTCDate() + ' ' + TJ.MES3[d.getUTCMonth()], actual: 'Esta semana',
-    largo: (d) => { const f = d3.utcDay.offset(d, 6), m = (x) => TJ.MES3[x.getUTCMonth()]; return 'Del ' + d.getUTCDate() + (m(d) === m(f) ? '' : ' ' + m(d)) + ' al ' + f.getUTCDate() + ' ' + m(f) + ' ' + f.getUTCFullYear(); }},
-  mes: {de: d3.utcMonth, corto: (d) => TJ.MES3[d.getUTCMonth()] + (d.getUTCMonth() ? '' : ' ’' + String(d.getUTCFullYear()).slice(2)), actual: 'Este mes',
-    largo: (d) => TJ.MESES[d.getUTCMonth()].replace(/^./, (c) => c.toUpperCase()) + ' ' + d.getUTCFullYear()},
-  anio: {de: d3.utcYear, corto: (d) => String(d.getUTCFullYear()), actual: 'Este año', largo: (d) => String(d.getUTCFullYear())},
+// Calendario anual: cada mes con lo retirado menos lo invertido. Al tocarlo se abren sus retiros y sus compras.
+dash.calc('caja_mes', {
+  inputs: ['movs', 'cuentas'],
+  fn: (movs, cuentas) => {
+    const p = dash.params() || {}, {n, r2} = NUEVO;
+    const firmaDe = new Map(cuentas.map((c) => [String(c['Cuenta']), String(c['Firma'] || '')]));
+    const dia = (r) => String(r['Fecha']).slice(0, 10);
+    const ms = movs.filter((r) => r['Movimiento'] && TJ.parseDay(dia(r)) && (!p.firma || firmaDe.get(String(r['Cuenta'])) === p.firma));
+    return d3.groups(ms, (r) => dia(r).slice(0, 7)).map(([mes, g]) => {
+      const inv = r2(d3.sum(g, (r) => n(r['Inversión']))), ret = r2(d3.sum(g, (r) => n(r['Ingreso'])));
+      const pagos = g.filter((r) => r['Tipo'] !== 'Retiro');
+      // Los pagos iguales del mismo día van en una sola fila.
+      const compras = d3.groups(pagos, (r) => [dia(r), r['Tipo'], firmaDe.get(String(r['Cuenta'])) || ''].join('|'))
+        .map(([k, v]) => { const [fecha, tipo, firma] = k.split('|'); return {fecha, tipo, firma, n: v.length, monto: r2(d3.sum(v, (r) => n(r['Inversión'])))}; })
+        .sort((a, b) => d3.descending(a.fecha, b.fecha) || d3.ascending(a.tipo, b.tipo));
+      return {mes, inv, ret, neto: r2(ret - inv), retiros: g.length - pagos.length, pagos: pagos.length, compras};
+    }).sort((a, b) => d3.ascending(a.mes, b.mes));
+  },
+});
+const cajaMes = () => { const s = dash.data('caja_mes'); return s.status === 'ok' && Array.isArray(s.data) ? s.data : null; };
+const RET_TIPOS = {'Compra de evaluación': ['evaluación', 'evaluaciones'], Reset: ['reset', 'resets'], 'Activación': ['activación', 'activaciones'], Mensualidad: ['mensualidad', 'mensualidades'], 'Add-on': ['add-on', 'add-ons'], 'Datos de mercado': ['pago de datos de mercado', 'pagos de datos de mercado']};
+const cap = (t) => t.replace(/^./, (c) => c.toUpperCase());
+const mesLargo = (ym) => cap(TJ.MESES[Number(ym.slice(5)) - 1]) + ' ' + ym.slice(0, 4);
+let retAnio = null, retMes = null;   // año a la vista (null = el actual) y mes abierto
+// Años que se pueden ver: desde el primer movimiento hasta el actual; en diciembre ya aparece el siguiente.
+const retRango = () => {
+  const t = cajaMes() || [], hoy = TJ.hoy(), y = Number(hoy.slice(0, 4)), ys = t.map((m) => Number(m.mes.slice(0, 4)));
+  return [Math.min(y, ...ys), Math.max(y + (hoy.slice(5, 7) === '12' ? 1 : 0), ...ys)];
 };
-const RET_KEY = 'diario.retiros';
-let retPer = 'mes', retSel = null;   // retSel: inicio del periodo tocado; null = el actual
-try { const g = localStorage.getItem(RET_KEY); if (g in RET_PER) retPer = g; } catch (e) {}
-function pintarRetPer(box, alFinal) {
-  const t = listaRetiros(), {el, r2, m0} = NUEVO, P = RET_PER[retPer], cifra = document.getElementById('ret-cifra');
-  document.querySelectorAll('[data-ret-per]').forEach((b) => { const on = b.dataset.retPer === retPer; b.classList.toggle('tj-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-  document.getElementById('ret-per').hidden = document.getElementById('ret-fold').hidden = !t || !t.length;
-  if (!t || !t.length) return;
-  const clave = (f) => TJ.fmtDay(P.de.floor(TJ.parseDay(f))), actual = clave(TJ.hoy());
-  const por = d3.rollup(t, (v) => ({total: r2(d3.sum(v, (r) => r.recibido)), n: v.length}), (r) => clave(r.fecha));
-  // Desde el periodo del primer retiro hasta el actual, también los que quedaron en cero.
-  const fin = d3.max([actual, clave(t[t.length - 1].fecha)]);
-  const filas = P.de.range(TJ.parseDay(clave(t[0].fecha)), P.de.offset(TJ.parseDay(fin), 1)).map((d) => Object.assign({d, k: TJ.fmtDay(d)}, por.get(TJ.fmtDay(d)) || {total: 0, n: 0}));
-  const sel = filas.find((f) => f.k === retSel) || filas.find((f) => f.k === actual) || filas[filas.length - 1], max = d3.max(filas, (f) => f.total) || 1;
-  cifra.replaceChildren(el('span', '', (sel.k === actual ? P.actual + ' · ' : '') + P.largo(sel.d)), el('b', sel.total ? 'tj-pos' : '', TJ.money(sel.total)), el('small', '', sel.n ? nRet(sel.n) : 'Sin retiros'));
-  const x = box.scrollLeft;
-  box.replaceChildren(...filas.map((f) => {
-    const b = el('button', f.total ? '' : 'cero'), barra = el('i');
-    b.type = 'button'; b.dataset.k = f.k;
-    b.setAttribute('aria-pressed', f === sel ? 'true' : 'false');
-    b.setAttribute('aria-label', P.largo(f.d) + ': ' + TJ.money(f.total));
-    barra.style.setProperty('--h', f.total / max * 100 + '%');
-    b.append(el('span', '', f.total ? m0(f.total) : '—'), barra, el('span', '', P.corto(f.d)));
+const anioVisto = () => { const [a, b] = retRango(); return Math.min(b, Math.max(a, retAnio == null ? Number(TJ.hoy().slice(0, 4)) : retAnio)); };
+dash.draw('ret-anio', (e) => {
+  const y = anioVisto(), [a, b] = retRango();
+  e.textContent = String(y);
+  document.querySelector('[data-ret-anio="-1"]').disabled = y <= a;
+  document.querySelector('[data-ret-anio="1"]').disabled = y >= b;
+});
+dash.draw('ret-sumas', (box) => {
+  const t = cajaMes(), {el} = NUEVO;
+  if (!t) { TJ.placeholder(box, 'caja_mes'); return; }
+  const actual = TJ.hoy().slice(0, 7), mes = retMes || actual, y = String(anioVisto());
+  const suma = (f) => { const g = t.filter(f), ret = d3.sum(g, (m) => m.ret), inv = d3.sum(g, (m) => m.inv); return {ret, inv, neto: Math.round((ret - inv) * 100) / 100}; };
+  box.replaceChildren(...[
+    [(mes === actual ? 'Este mes · ' + TJ.MESES[Number(mes.slice(5)) - 1] : mesLargo(mes)), suma((m) => m.mes === mes)],
+    ['Año ' + y, suma((m) => m.mes.slice(0, 4) === y)],
+  ].map(([lab, v]) => {
+    const c = el('div', 'tj-card');
+    c.append(el('span', 'tj-card-l', lab), el('span', 'tj-card-v ' + sgnCls(v.neto), TJ.smoney(v.neto)), el('span', 'tj-card-s', 'Retirado ' + TJ.money(v.ret)), el('span', 'tj-card-s', 'Invertido ' + TJ.money(v.inv)));
+    return c;
+  }));
+});
+dash.draw('ret-meses', (box) => {
+  const t = cajaMes(), {el, sm0} = NUEVO;
+  if (!t) { TJ.placeholder(box, 'caja_mes'); return; }
+  const y = anioVisto(), actual = TJ.hoy().slice(0, 7), por = new Map(t.map((m) => [m.mes, m]));
+  const max = d3.max(t.filter((m) => m.mes.startsWith(y + '-')), (m) => Math.abs(m.neto)) || 1;
+  box.replaceChildren(...d3.range(12).map((i) => {
+    const ym = y + '-' + String(i + 1).padStart(2, '0'), m = por.get(ym), b = el('button', 'tj-day');
+    b.type = 'button'; b.dataset.k = ym;
+    b.append(el('span', 'tj-dn', TJ.MESES[i]));
+    if (ym === actual) b.classList.add('tj-today');
+    if (m || ym === actual) {
+      const neto = m ? m.neto : 0, n = m ? m.retiros : 0;
+      b.classList.add('tj-has');
+      if (neto) { b.classList.add(neto > 0 ? 'tj-up' : 'tj-down'); b.style.setProperty('--i', Math.round(10 + 18 * Math.sqrt(Math.abs(neto) / max)) + '%'); }
+      b.append(el('span', 'tj-dp ' + sgnCls(neto), sm0(neto)), el('span', 'tj-dt', n ? nRet(n) : 'sin retiros'));
+      b.setAttribute('aria-expanded', ym === retMes ? 'true' : 'false');
+      b.setAttribute('aria-controls', 'ret-det');
+      b.setAttribute('aria-label', mesLargo(ym) + ': neto ' + TJ.smoney(neto) + ', ' + (n ? nRet(n) : 'sin retiros'));
+      if (ym === retMes) b.classList.add('tj-sel');
+    } else b.disabled = true;
     return b;
   }));
-  box.scrollLeft = alFinal ? box.scrollWidth : x;
-}
-let retListo = false;
-dash.draw('ret-barras', (box) => {
-  // Solo se va al final (lo más reciente) la primera vez que el cuadro está a la vista.
-  const visible = box.offsetWidth > 0;
-  pintarRetPer(box, !retListo);
-  if (visible && listaRetiros()) retListo = true;
+  retDetalle();
 });
-(() => {
-  const box = document.querySelector('[data-draw="ret-barras"]');
-  document.querySelectorAll('[data-ret-per]').forEach((b) => b.addEventListener('click', () => {
-    if (retPer === b.dataset.retPer) return;
-    retPer = b.dataset.retPer; retSel = null;
-    try { localStorage.setItem(RET_KEY, retPer); } catch (e) {}
-    pintarRetPer(box, true);
-  }));
-  box.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    retSel = b.dataset.k; pintarRetPer(box);
-    const nuevo = box.querySelector('[data-k="' + retSel + '"]');
-    if (nuevo) nuevo.focus({preventScroll: true});
-  });
-  document.getElementById('ret-fold').addEventListener('toggle', () => dibujarBoton());
-})();
-const dibujarBoton = () => {
-  const t = listaRetiros(), e = document.querySelector('[data-draw="ret-boton"]'), n = t ? t.length : 0;
-  e.textContent = document.getElementById('ret-fold').open ? 'Ocultar los retiros' : n === 1 ? 'Ver el retiro' : 'Ver los ' + n + ' retiros';
+function retDetalle() {
+  const box = document.getElementById('ret-det'), {el} = NUEVO;
+  box.hidden = !retMes;
+  if (!retMes) { box.replaceChildren(); return; }
+  const m = (cajaMes() || []).find((x) => x.mes === retMes) || {ret: 0, inv: 0, neto: 0, compras: []};
+  const rs = (listaRetiros() || []).filter((r) => r.fecha.slice(0, 7) === retMes).reverse();
+  const corta = (f) => TJ.dayLabel(f).replace(/ \d{4}$/, '');
+  const top = el('div', 'tj-detail-top'), tit = el('h3', 'tj-h2', mesLargo(retMes)), cerrar = el('button', '', 'Cerrar ✕');
+  cerrar.type = 'button'; cerrar.dataset.retCerrar = '';
+  top.append(tit, cerrar);
+  const bloque = (lab, total, cls, filas, vacio) => {
+    const d = el('div'), h = el('div', 'ret-det-h');
+    h.append(el('span', '', lab), el('b', cls, total));
+    d.append(h);
+    if (!filas.length) { const p = el('p', 'tj-note', vacio); p.style.marginTop = '8px'; d.append(p); }
+    filas.forEach(([fecha, txt, det, monto, c]) => {
+      const f = el('div', 'ret-mov'), x = el('span', '', txt);
+      x.append(el('small', '', det));
+      f.append(el('span', '', corta(fecha)), x, el('b', c, monto));
+      d.append(f);
+    });
+    return d;
+  };
+  const cols = el('div', 'ret-det-cols');
+  cols.append(
+    bloque('Retirado', TJ.money(m.ret), m.ret ? 'tj-pos' : '', rs.map((r) => [r.fecha, 'Retiro ' + r.num + ' · ' + TJ.short(r.cuenta), r.firma || '—', TJ.money(r.recibido), 'tj-pos']), 'Sin retiros este mes.'),
+    bloque('Invertido', TJ.money(m.inv), '', m.compras.map((c) => { const u = RET_TIPOS[c.tipo] || [c.tipo.toLowerCase(), c.tipo.toLowerCase()]; return [c.fecha, c.n + ' ' + u[c.n === 1 ? 0 : 1], c.firma || '—', TJ.money(c.monto), '']; }), 'No invertiste nada este mes.'));
+  const neto = el('div', 'ret-det-h');
+  neto.style.cssText = 'border:0;border-top:1px solid var(--color-border-line);padding:10px 0 0';
+  neto.append(el('span', '', 'Neto del mes'), el('b', sgnCls(m.neto), TJ.smoney(m.neto)));
+  box.replaceChildren(top, cols, neto);
+}
+const retAbrir = (ym) => {
+  retMes = ym;
+  ['ret-sumas', 'ret-anio', 'ret-meses'].forEach((x) => dash.redibujar(x));
 };
-dash.draw('ret-boton', () => dibujarBoton());
+document.querySelectorAll('[data-ret-anio]').forEach((b) => b.addEventListener('click', () => { retAnio = anioVisto() + Number(b.dataset.retAnio); retAbrir(null); }));
+document.querySelector('[data-draw="ret-meses"]').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  const k = b.dataset.k;
+  retAbrir(retMes === k ? null : k);
+  document.querySelector('.ret-meses [data-k="' + k + '"]').focus({preventScroll: true});
+  // Si el detalle queda fuera de la pantalla, se acerca lo justo para que se vea que se abrió.
+  if (retMes) {
+    const d = document.getElementById('ret-det'), r = d.getBoundingClientRect(), pie = innerWidth < 900 ? 90 : 16;
+    const falta = Math.min(r.bottom - (innerHeight - pie), r.top - 80);
+    if (falta > 0) window.scrollBy({top: falta, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  }
+});
+document.getElementById('ret-det').addEventListener('click', (e) => {
+  if (!e.target.closest('[data-ret-cerrar]')) return;
+  const k = retMes; retAbrir(null);
+  const b = document.querySelector('.ret-meses [data-k="' + k + '"]'); if (b) b.focus({preventScroll: true});
+});
+const dibujarBoton = () => {
+  const t = listaRetiros(), f = document.getElementById('ret-fold'), n = t ? t.length : 0;
+  f.hidden = !n;
+  document.querySelector('[data-draw="ret-boton"]').textContent = f.open ? 'Ocultar los retiros' : n === 1 ? 'Ver el retiro' : 'Ver los ' + n + ' retiros';
+};
+document.getElementById('ret-fold').addEventListener('toggle', dibujarBoton);
+dash.draw('ret-boton', dibujarBoton);
 dash.draw('ret-lista', (box) => {
   const t = listaRetiros(), {el} = NUEVO;
   if (!t) { box.replaceChildren(); return; }
