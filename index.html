@@ -442,36 +442,21 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
 @media(min-width:700px){.ret-meses{grid-template-columns:repeat(4,minmax(0,1fr))}.ret-meses .tj-dp{font-size:17px}}
 @media(min-width:1180px){.ret-meses{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:345px){.ret-top b{font-size:17px}.ret-meses .tj-dp{font-size:13px}.ret-meses .tj-day{padding:7px}}
-.ret-det{gap:12px;scroll-margin-top:80px}
+.ret-det{gap:10px;scroll-margin-top:80px}
 .ret-det[hidden]{display:none}
-.ret-det-cols{display:grid;gap:16px 36px;align-items:start}
-@media(min-width:900px){.ret-det-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ret-det-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:600;padding-bottom:7px;border-bottom:1px solid var(--color-border-line)}
-.ret-det-h b{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(min-width:760px){.ret-det{width:100%;max-width:680px;align-self:center}}
+.ret-pie{border-top:2px solid var(--color-border-line);padding-top:8px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.ret-pie div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ret-pie span{color:var(--color-fg-muted)}
+.ret-pie b{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ret-pie div:last-child{border-top:1px solid var(--color-border-line);margin-top:3px;padding-top:8px}
+.ret-pie div:last-child span{color:var(--color-fg);font-weight:600}
+.ret-pie div:last-child b{font-size:18px}
 .ret-mov{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--color-border-line);font-size:13.5px;font-variant-numeric:tabular-nums}
 .ret-mov:last-child{border-bottom:0;padding-bottom:0}
 .ret-mov > span:first-child{color:var(--color-fg-muted);white-space:nowrap}
 .ret-mov small{display:block;font-size:12px;color:var(--color-fg-muted)}
 .ret-mov b{font-weight:600;white-space:nowrap}
-.ret-fold{interpolate-size:allow-keywords}
-.ret-fold > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--color-border-line);border-radius:var(--r);font-size:14px;font-weight:600;color:var(--color-accent);user-select:none}
-.ret-fold > summary::-webkit-details-marker{display:none}
-.ret-fold > summary:hover{background:var(--color-tile)}
-.ret-fold > summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s ease}
-.ret-fold[open] > summary svg{transform:rotate(180deg)}
-.ret-fold::details-content{height:0;overflow:clip;transition:height .3s ease,content-visibility .3s allow-discrete}
-.ret-fold[open]::details-content{height:auto}
-@media (prefers-reduced-motion:reduce){.ret-fold::details-content{transition:none}}
-.ret li:first-child{border-top:0}
-.ret{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.ret li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:1px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--color-border-line)}
-.ret-n{grid-row:1/4;align-self:center;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--color-ok-bg);color:var(--color-ok);font-weight:650;font-size:14px;font-variant-numeric:tabular-nums}
-.ret b{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
-.ret small{font-size:12.5px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
-.ret .ret-m{text-align:right}
-.ret b.ret-m{font-size:16px}
-.ret .ret-f{grid-column:2/4}
-.ret .ret-d{grid-column:2}
 .fun{display:flex;flex-direction:column;gap:8px}
 .fun-r{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
 .fun-r > span{color:var(--color-fg-muted)}
@@ -842,11 +827,6 @@ textarea.tj-in{resize:vertical;min-height:38px;line-height:1.4;overflow:hidden;w
         <p class="tj-note">Toca un mes para ver sus retiros y lo que invertiste. El monto de cada mes es lo retirado menos lo invertido.</p>
         <div class="tj-detail ret-det" id="ret-det" hidden></div>
       </div>
-      <details class="ret-fold" id="ret-fold">
-        <summary><span data-draw="ret-boton">Ver los retiros</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <ol class="ret" data-draw="ret-lista"></ol>
-        <p class="tj-note">El monto es lo que te llegó, ya descontado el reparto de la firma y la comisión. La fecha es la del día en que lo pediste.</p>
-      </details>
     </div>
 
     <div class="par">
@@ -2897,32 +2877,27 @@ function retDetalle() {
   box.hidden = !retMes;
   if (!retMes) { box.replaceChildren(); return; }
   const m = (cajaMes() || []).find((x) => x.mes === retMes) || {ret: 0, inv: 0, neto: 0, compras: []};
-  const rs = (listaRetiros() || []).filter((r) => r.fecha.slice(0, 7) === retMes).reverse();
   const corta = (f) => TJ.dayLabel(f).replace(/ \d{4}$/, '');
   const top = el('div', 'tj-detail-top'), tit = el('h3', 'tj-h2', mesLargo(retMes)), cerrar = el('button', '', 'Cerrar ✕');
   cerrar.type = 'button'; cerrar.dataset.retCerrar = '';
   top.append(tit, cerrar);
-  const bloque = (lab, total, cls, filas, vacio) => {
-    const d = el('div'), h = el('div', 'ret-det-h');
-    h.append(el('span', '', lab), el('b', cls, total));
-    d.append(h);
-    if (!filas.length) { const p = el('p', 'tj-note', vacio); p.style.marginTop = '8px'; d.append(p); }
-    filas.forEach(([fecha, txt, det, monto, c]) => {
-      const f = el('div', 'ret-mov'), x = el('span', '', txt);
-      x.append(el('small', '', det));
-      f.append(el('span', '', corta(fecha)), x, el('b', c, monto));
-      d.append(f);
-    });
-    return d;
-  };
-  const cols = el('div', 'ret-det-cols');
-  cols.append(
-    bloque('Retirado', TJ.money(m.ret), m.ret ? 'tj-pos' : '', rs.map((r) => [r.fecha, 'Retiro ' + r.num + ' · ' + TJ.short(r.cuenta), r.firma || '—', TJ.money(r.recibido), 'tj-pos']), 'Sin retiros este mes.'),
-    bloque('Invertido', TJ.money(m.inv), '', m.compras.map((c) => { const u = RET_TIPOS[c.tipo] || [c.tipo.toLowerCase(), c.tipo.toLowerCase()]; return [c.fecha, c.n + ' ' + u[c.n === 1 ? 0 : 1], c.firma || '—', TJ.money(c.monto), '']; }), 'No invertiste nada este mes.'));
-  const neto = el('div', 'ret-det-h');
-  neto.style.cssText = 'border:0;border-top:1px solid var(--color-border-line);padding:10px 0 0';
-  neto.append(el('span', '', 'Neto del mes'), el('b', sgnCls(m.neto), TJ.smoney(m.neto)));
-  box.replaceChildren(top, cols, neto);
+  // Retiros y compras juntos, del día más antiguo al más reciente.
+  const movs = (listaRetiros() || []).filter((r) => r.fecha.slice(0, 7) === retMes)
+    .map((r) => ({fecha: r.fecha, txt: 'Retiro ' + r.num + ' · ' + TJ.short(r.cuenta), firma: r.firma, v: r.recibido}))
+    .concat(m.compras.map((c) => { const u = RET_TIPOS[c.tipo] || [c.tipo.toLowerCase(), c.tipo.toLowerCase()]; return {fecha: c.fecha, txt: c.n + ' ' + u[c.n === 1 ? 0 : 1], firma: c.firma, v: -c.monto}; }))
+    .sort((a, b) => d3.ascending(a.fecha, b.fecha));
+  const lista = el('div');
+  if (!movs.length) TJ.note(lista, 'Sin retiros ni compras este mes.');
+  movs.forEach((x) => {
+    const f = el('div', 'ret-mov'), t = el('span', '', x.txt);
+    t.append(el('small', '', x.firma || '—'));
+    f.append(el('span', '', corta(x.fecha)), t, el('b', sgnCls(x.v), TJ.smoney(x.v)));
+    lista.append(f);
+  });
+  const pie = el('div', 'ret-pie');
+  [['Invertido', TJ.money(m.inv), ''], ['Retirado', TJ.money(m.ret), ''], ['Neto del mes', TJ.smoney(m.neto), sgnCls(m.neto)]]
+    .forEach(([lab, v, cls]) => { const d = el('div'); d.append(el('span', '', lab), el('b', cls, v)); pie.append(d); });
+  box.replaceChildren(top, lista, pie);
 }
 const retAbrir = (ym) => {
   retMes = ym;
@@ -2946,25 +2921,6 @@ document.getElementById('ret-det').addEventListener('click', (e) => {
   if (!e.target.closest('[data-ret-cerrar]')) return;
   const k = retMes; retAbrir(null);
   const b = document.querySelector('.ret-meses [data-k="' + k + '"]'); if (b) b.focus({preventScroll: true});
-});
-const dibujarBoton = () => {
-  const t = listaRetiros(), f = document.getElementById('ret-fold'), n = t ? t.length : 0;
-  f.hidden = !n;
-  document.querySelector('[data-draw="ret-boton"]').textContent = f.open ? 'Ocultar los retiros' : n === 1 ? 'Ver el retiro' : 'Ver los ' + n + ' retiros';
-};
-document.getElementById('ret-fold').addEventListener('toggle', dibujarBoton);
-dash.draw('ret-boton', dibujarBoton);
-dash.draw('ret-lista', (box) => {
-  const t = listaRetiros(), {el} = NUEVO;
-  if (!t) { box.replaceChildren(); return; }
-  box.replaceChildren(...t.slice().reverse().map((r) => {
-    const li = el('li');
-    li.append(el('span', 'ret-n', String(r.num)), el('b', '', TJ.dayLabel(r.fecha)), el('b', 'ret-m tj-pos', TJ.money(r.recibido)),
-      el('small', 'ret-f', (r.firma || '—') + ' · ' + TJ.short(r.cuenta)),
-      el('small', 'ret-d', r.dias == null ? '' : 'a ' + nDias(r.dias) + (r.num === 1 ? ' de tu primera compra' : ' del anterior')));
-    if (r.comision) li.append(el('small', 'ret-m', TJ.money(r.monto) + ' − ' + TJ.money(r.comision)));
-    return li;
-  }));
 });
 dash.draw('embudo-barras', (box) => {
   const r = TJ.row0('embudo');
