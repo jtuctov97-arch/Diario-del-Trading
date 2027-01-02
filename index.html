@@ -2242,9 +2242,13 @@ const ACTIVAS = ['Evaluación', 'En revisión', 'Fondeada'];
 // Requisitos de cada firma y plan, de sus centros de ayuda oficiales (revisados el 18 dic 2026).
 // FundedNext Futures Rapid Pro: helpfutures.fundednext.com, "Performance Reward eligibility criteria ... Rapid Pro".
 // LucidFlex: support.lucidtrading.com, "LucidFlex Evaluation Account", "LucidFlex Consistency Percentage" y "LucidFlex Payouts".
+// FundedNext Flex: helpfutures.fundednext.com, "Futures Flex Challenge All Rules" y "Flex FundedNext Account All Rules" (1 ene 2027).
+// Earn2Trade Access: help.earn2trade.com, "What Are Access Evaluation Rules?" y "How Do LiveSim Withdrawals Work in Access?" (1 ene 2027).
 const REGLAS_FIRMA = [
   {match: /Rapid Pro/i, challenge: {cons: 0}, fondeada: {cons: 0.4, ganMin: 500, dias: 3}},
   {match: /Lucid/i, challenge: {cons: 0.4}, fondeada: {cons: 0, diasGan: 5, ganDia: 100, retiroMin: 500, partRetiro: 0.5}},
+  {match: /FundedNext Flex/i, challenge: {cons: 0.4}, fondeada: {cons: 0, diasGan: 5, ganDia: 200, retiroMin: 250, partRetiro: 0.5}},
+  {match: /Earn2Trade Access/i, challenge: {cons: 0.4}, fondeada: {cons: 0, diasGan: 5, ganDia: 100, retiroMin: 250, partRetiro: 0.5}},
 ];
 const reglasDeFirma = (firma) => REGLAS_FIRMA.find((x) => x.match.test(String(firma || ''))) || null;
 const cuentasFiltradas = () => { const s = dash.data('cuentas'); if (s.status !== 'ok') return null; const p = TJ.params(); return s.data.filter((r) => r['Cuenta'] && (!p.firma || String(r['Firma'] || '') === p.firma)); };
